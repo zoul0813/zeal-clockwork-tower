@@ -11,6 +11,8 @@
 #define BACKDROP_TILES 64
 #define ROBOT_TILES    144
 #define GEAR_TILES     176
+#define KEY_TILES      180
+#define GAUGE_TILES    192
 #define FONT_TILES     208
 
 /* The tower's pieces that the robot can touch */
@@ -31,6 +33,7 @@
  * see-through. */
 #define MARK_START 122
 #define MARK_GEAR  123
+#define MARK_KEY   124
 #define MARK_LAST  127
 
 /* The background gears are painted with the last 64 colors. gears.gif has
@@ -51,12 +54,17 @@
 #define ROBOT_FALL    162
 #define ROBOT_CLIMB1  164
 #define ROBOT_CLIMB2  166
+#define ROBOT_OFF     168
 
 /* Things to find */
-#define GEAR1 176 /* four tiles of a turning gear */
-#define GEAR2 177
-#define GEAR3 178
-#define GEAR4 179
+#define GEAR1       176 /* four tiles of a turning gear */
+#define GEAR2       177
+#define GEAR3       178
+#define GEAR4       179
+#define KEY1        180 /* and three of a key */
+#define KEY2        181
+#define KEY3        182
+#define GAUGE_EMPTY 192 /* then 1, 2, 3 and 4 coils */
 
 /* Letters: 0 to 9, A to Z, then a few signs */
 #define FONT_DIGITS  208
