@@ -32,12 +32,14 @@ static const uint8_t IDLE[] = { ROBOT_STAND, ROBOT_STAND, ROBOT_STAND,
                                 ROBOT_BREATHE };
 
 /* tiles, how many, frames for each, what to do at the end */
-static const anim_def run      = { RUN, 6, 4, ANIM_LOOP };
-static const anim_def idle     = { IDLE, 4, 24, ANIM_LOOP };
-static const uint8_t JUMPING[] = { ROBOT_JUMP };
-static const uint8_t FALLING[] = { ROBOT_FALL };
-static const anim_def jump     = { JUMPING, 1, 1, ANIM_LOOP };
-static const anim_def drop     = { FALLING, 1, 1, ANIM_LOOP };
+static const anim_def run       = { RUN, 6, 4, ANIM_LOOP };
+static const anim_def idle      = { IDLE, 4, 24, ANIM_LOOP };
+static const uint8_t JUMPING[]  = { ROBOT_JUMP };
+static const uint8_t FALLING[]  = { ROBOT_FALL };
+static const anim_def jump      = { JUMPING, 1, 1, ANIM_LOOP };
+static const anim_def drop      = { FALLING, 1, 1, ANIM_LOOP };
+static const uint8_t CLIMBING[] = { ROBOT_CLIMB1, ROBOT_CLIMB2 };
+static const anim_def climbing  = { CLIMBING, 2, 8, ANIM_LOOP };
 static anim_t animation;
 
 static gfx_sprite* robot;
@@ -109,11 +111,18 @@ static void animate(void)
 {
     const anim_def* next = &idle;
 
-    if (!(body.state & BODY_ON_GROUND))
+    if (platformer_is_climbing(&body))
+        next = &climbing;
+    else if (!(body.state & BODY_ON_GROUND))
         next = body.vy < 0 ? &jump : &drop;
     else if (held & (BUTTON_LEFT | BUTTON_RIGHT))
         next = &run;
     anim_play(&animation, next);
+
+    /* holding still */
+    if (next == &climbing && body.vy == 0)
+        return;
+
     robot->tile = anim_tick(&animation);
 }
 
