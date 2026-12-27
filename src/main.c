@@ -14,6 +14,10 @@ static gfx_sprite sprites[1];
 static gfx_sprite* robot;
 static uint16_t buttons;
 
+static const uint8_t RUN[] = { ROBOT_RUN1, ROBOT_RUN2, ROBOT_RUN3,
+                               ROBOT_RUN4, ROBOT_RUN5, ROBOT_RUN6 };
+static uint8_t image, timer;
+
 static zos_err_t init(void)
 {
     zos_err_t err = input_init(1);
@@ -65,6 +69,24 @@ static void move(void)
         robot->y += SPEED;
 }
 
+static void animate(void)
+{
+    if (!(buttons &
+          (BUTTON_LEFT | BUTTON_RIGHT | BUTTON_UP | BUTTON_DOWN))) {
+        robot->tile = ROBOT_STAND;
+        return;
+    }
+
+    /* the next image, every four frames */
+    if (++timer == 4) {
+        timer = 0;
+        if (++image == 6)
+            image = 0;
+    }
+
+    robot->tile = RUN[image];
+}
+
 /* Sprites change while the screen is not being drawn, so nothing tears */
 static void draw(void)
 {
@@ -88,6 +110,7 @@ int main(void)
         do {
             buttons = input_read();
             move();
+            animate();
             draw();
         } while (!(buttons & BUTTON_SELECT));
     }
