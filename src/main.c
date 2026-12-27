@@ -6,11 +6,12 @@
 #include <zgdk/sprites.h>
 #include "game.h"
 
-#define SPRITES (1 + ACTORS) /* the robot, and everything else */
+#define SPRITES (HUD_SPRITES + 1 + ACTORS)
 
 gfx_context screen;
 camera_t camera;
 uint16_t held, pressed;
+uint8_t gears_found;
 
 static gfx_sprite sprites[SPRITES];
 
@@ -29,6 +30,11 @@ static zos_err_t init(void)
     sprites_clear(&screen);
     sprites_register_arena(sprites, SPRITES);
     err = load_palette(&screen, "robot.ztp");
+    if (err != ERR_SUCCESS)
+        return err;
+
+    /* sprites made first are drawn in front */
+    err = hud_init();
     if (err != ERR_SUCCESS)
         return err;
 
@@ -68,6 +74,7 @@ static void draw(void)
                          body.h, 0);
     player_draw();
     actors_draw();
+    hud_update();
     gfx_wait_vblank(&screen);
     camera_scroll_layer(&camera, FRONT_LAYER, 0, 0);
 

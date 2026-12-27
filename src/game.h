@@ -22,6 +22,9 @@ extern camera_t camera;
 /* buttons down now, and buttons that just went down */
 extern uint16_t held, pressed;
 
+#define GEARS 6 /* to find on each floor */
+extern uint8_t gears_found;
+
 /* level.c */
 zos_err_t level_load(void);
 
@@ -38,5 +41,10 @@ zos_err_t actors_init(void);
 void actor_place(uint8_t marker, int16_t x, int16_t y);
 void actors_update(void);
 void actors_draw(void);
+
+/* hud.c */
+#define HUD_SPRITES 4
+zos_err_t hud_init(void);
+void hud_update(void);
 
 #endif

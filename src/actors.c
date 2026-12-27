@@ -63,8 +63,10 @@ void actors_update(void)
 
     ENTITY_POOL_FOR_EACH(&actors, a, physics.visual.type) {
         LOOK(a).sprite->tile = anim_tick(&a->anim);
-        if (body_overlap(&BODY(a), &body))
+        if (body_overlap(&BODY(a), &body)) {
             entity_pool_free(&actors, a);
+            gears_found++;
+        }
     }
 }
 

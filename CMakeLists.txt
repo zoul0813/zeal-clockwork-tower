@@ -19,6 +19,7 @@ add_executable(clockwork
     src/player.c
     src/level.c
     src/actors.c
+    src/hud.c
     src/assets.c
 )
 target_link_libraries(clockwork PUBLIC zgdk zvb_gfx zvb_sound zvb_dma)
