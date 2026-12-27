@@ -22,10 +22,17 @@ Each start holds everything from the episode before, plus any new files you need
 
 ## Build
 
-You need [ZDE](https://github.com/zoul0813/zeal-dev-environment) with ZGDK installed.
+You need [ZDE](https://github.com/zoul0813/zeal-dev-environment) with ZGDK and Zeal Archiver installed:
+
+```sh
+zde deps install zgdk
+zde deps install zar
+```
+
+Then build:
 
 ```sh
 zde cmake
 ```
 
-This fills `bin/` with the game and the files it loads. Keep them together. On the Zeal, run `./clockwork.bin`. Press `'` (Select) to quit.
+This makes `bin/clockwork.bin`, the game, and `bin/clockwork.zar`, everything it loads. Keep the two together. On the Zeal, run `./clockwork.bin`. Press `'` (Select) to quit.
