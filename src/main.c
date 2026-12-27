@@ -5,8 +5,11 @@
 #include <zvb_gfx.h>
 #include <zgdk/input.h>
 #include <zgdk/sprites.h>
+#include "assets.h"
 
 static gfx_context screen;
+static gfx_sprite sprites[1];
+static gfx_sprite* robot;
 
 static zos_err_t init(void)
 {
@@ -21,6 +24,22 @@ static zos_err_t init(void)
         return err;
 
     sprites_clear(&screen);
+    err = load_palette(&screen, "robot.ztp");
+    if (err != ERR_SUCCESS)
+        return err;
+
+    err = load_tiles(&screen, "robot.zts", ROBOT_TILES);
+    if (err != ERR_SUCCESS)
+        return err;
+
+    sprites_register_arena(sprites, 1);
+    robot       = sprites_register(sprites[0]);
+    robot->x    = 168;
+    robot->y    = 120;
+    robot->tile = ROBOT_TILES;
+
+    /* two tiles tall */
+    robot->options = SPRITE_OPTION_32PX;
     gfx_enable_screen(1);
     return ERR_SUCCESS;
 }
@@ -39,6 +58,7 @@ int main(void)
     if (err == ERR_SUCCESS) {
         while (!(input_read() & BUTTON_SELECT)) {
             gfx_wait_vblank(&screen);
+            sprites_render(&screen);
             gfx_wait_end_vblank(&screen);
         }
     }
