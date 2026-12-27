@@ -60,7 +60,8 @@ static void place_markers(void)
 
             if (*tile == MARK_START)
                 player_spawn(column * 16, row * 16);
-            else if (*tile > MARK_START && *tile <= MARK_LAST)
+            else if ((*tile > MARK_START && *tile <= MARK_LAST) ||
+                     *tile == TILE_VENT)
                 actor_place(*tile, column * 16, row * 16);
         }
     }

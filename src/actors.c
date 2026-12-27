@@ -3,24 +3,33 @@
 #include <zgdk/sprites.h>
 #include "game.h"
 
-/* a sprite, a body and an animation in one */
-typedef animated_physics_entity_t actor_t;
+typedef struct {
+    /* a sprite, a body and an animation in one */
+    animated_physics_entity_t entity;
+    uint8_t timer;
+} actor_t;
 
-/* Shorter names for the two parts we use most */
-#define LOOK(a) ((a)->physics.visual)
-#define BODY(a) ((a)->physics.body)
+/* Shorter names for the parts we use most */
+#define LOOK(a) ((a)->entity.physics.visual)
+#define BODY(a) ((a)->entity.physics.body)
+#define ANIM(a) ((a)->entity.anim)
 
 /* the kinds of actor */
 enum {
     GEAR,
     KEY,
     BEETLE,
+    STEAM,
     SPARK
 };
 
 #define GEAR_WINDS   24 /* how much spring each one gives back */
 #define KEY_WINDS    96
 #define BEETLE_SPEED 8 /* half a pixel each frame */
+
+/* A vent's timer counts from 0 to STEAM_CYCLE, over and over */
+#define STEAM_BLOW  140
+#define STEAM_CYCLE 200
 
 static const uint8_t TURNING[]   = { GEAR1, GEAR2, GEAR3, GEAR4 };
 static const uint8_t SHINING[]   = { KEY1, KEY2, KEY3, KEY2 };
@@ -29,6 +38,8 @@ static const uint8_t SCUTTLING[] = { BEETLE1, BEETLE2, BEETLE3 };
 static const anim_def shining    = { SHINING, 4, 8, ANIM_LOOP };
 static const uint8_t FLASHING[]  = { SPARK1, SPARK2, SPARK3 };
 static const anim_def scuttling  = { SCUTTLING, 3, 8, ANIM_LOOP };
+static const uint8_t BLOWING[]   = { STEAM1, STEAM2 };
+static const anim_def blowing    = { BLOWING, 2, 4, ANIM_LOOP };
 /* once, then it is done */
 static const anim_def flashing = { FLASHING, 3, 5, 0 };
 
@@ -54,7 +65,11 @@ zos_err_t actors_init(void)
     err = load_tiles(&screen, "beetle.zts", BEETLE_TILES);
     if (err != ERR_SUCCESS)
         return err;
-    return load_tiles(&screen, "spark.zts", SPARK_TILES);
+
+    err = load_tiles(&screen, "spark.zts", SPARK_TILES);
+    if (err != ERR_SUCCESS)
+        return err;
+    return load_tiles(&screen, "steam.zts", STEAM_TILES);
 }
 
 void actors_clear(void)
@@ -76,7 +91,7 @@ static actor_t* spawn(uint8_t kind, int16_t x, int16_t y, uint8_t side,
 
     LOOK(a).ox = -side;
     LOOK(a).oy = -top;
-    animated_physics_entity_play(a, anim);
+    animated_physics_entity_play(&a->entity, anim);
     return a;
 }
 
@@ -92,6 +107,16 @@ void actor_place(uint8_t marker, int16_t x, int16_t y)
             a = spawn(BEETLE, x, y, 1, 5, 11, &scuttling);
             if (a)
                 BODY(a).vx = -BEETLE_SPEED;
+            break;
+
+        /* the steam stands on top of its vent */
+        case TILE_VENT:
+            a = spawn(STEAM, x, y - 32, 4, 4, 28, &blowing);
+            if (!a)
+                break;
+
+            LOOK(a).tall   = 1;
+            LOOK(a).hidden = 1;
             break;
     }
 }
@@ -145,12 +170,21 @@ static void update_beetle(actor_t* a)
     }
 }
 
+static void update_steam(actor_t* a)
+{
+    if (++a->timer == STEAM_CYCLE)
+        a->timer = 0;
+    LOOK(a).hidden = a->timer < STEAM_BLOW;
+    if (a->timer >= STEAM_BLOW && body_overlap(&BODY(a), &body))
+        player_hurt(body_px(&BODY(a)) + 4);
+}
+
 void actors_update(void)
 {
     actor_t* a;
 
-    ENTITY_POOL_FOR_EACH(&actors, a, physics.visual.type) {
-        LOOK(a).sprite->tile = anim_tick(&a->anim);
+    ENTITY_POOL_FOR_EACH(&actors, a, entity.physics.visual.type) {
+        LOOK(a).sprite->tile = anim_tick(&ANIM(a));
 
         switch (LOOK(a).type) {
             case GEAR:
@@ -159,8 +193,9 @@ void actors_update(void)
                     collect(a);
                 break;
             case BEETLE: update_beetle(a); break;
+            case STEAM: update_steam(a); break;
             case SPARK:
-                if (a->anim.done)
+                if (ANIM(a).done)
                     entity_pool_free(&actors, a);
                 break;
         }
