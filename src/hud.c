@@ -110,3 +110,15 @@ void text_hide(void)
 
     for (i = 0; i < TEXT_LINES * TEXT_LENGTH; i++) text[i].y = 0;
 }
+
+void write_time(char* out, uint16_t seconds)
+{
+    uint8_t minutes = seconds / 60;
+    uint8_t rest    = seconds % 60;
+
+    out[0] = '0' + minutes / 10;
+    out[1] = '0' + minutes % 10;
+    out[2] = ':';
+    out[3] = '0' + rest / 10;
+    out[4] = '0' + rest % 10;
+}

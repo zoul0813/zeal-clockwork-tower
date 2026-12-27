@@ -72,13 +72,14 @@ void actors_update(void);
 void actors_draw(void);
 
 /* hud.c */
-#define TEXT_LINES  2
+#define TEXT_LINES  3
 #define TEXT_LENGTH 20
 #define HUD_SPRITES (11 + TEXT_LINES * TEXT_LENGTH)
 zos_err_t hud_init(void);
 void hud_update(void);
 void text_show(uint8_t line, const char* words, uint8_t y);
 void text_hide(void);
+void write_time(char* out, uint16_t seconds); /* as 00:00 */
 
 /* audio.c */
 typedef enum {

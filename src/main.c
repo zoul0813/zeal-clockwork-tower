@@ -16,7 +16,8 @@ uint8_t spring;
 state_t state;
 
 static gfx_sprite sprites[SPRITES];
-static uint8_t banner; /* frames left to show the name of the floor */
+static uint16_t seconds; /* how long this climb has taken */
+static uint8_t banner;   /* frames left to show the name of the floor */
 
 static const char* const NAMES[FLOORS] = { "THE WORKSHOP", "THE GEARWORKS",
                                            "THE BELFRY" };
@@ -115,6 +116,21 @@ static void run_spring(void)
         audio_effect(SFX_TICK);
 }
 
+static void run_clock(void)
+{
+    static uint8_t timer;
+
+    /* 60 frames in a second */
+    if (++timer < 60)
+        return;
+
+    timer = 0;
+
+    /* 99:59 is the most we can show */
+    if (seconds < 5999)
+        seconds++;
+}
+
 /* Put everything back to the start of the floor */
 static zos_err_t start_floor(void)
 {
@@ -154,6 +170,26 @@ static zos_err_t start_floor(void)
     return ERR_SUCCESS;
 }
 
+/* Out of the last door: show the time, then start a new climb */
+static zos_err_t win(void)
+{
+    char time[]    = "TIME 00:00";
+    uint8_t frames = 250;
+
+    write_time(time + 5, seconds);
+    text_show(0, "YOU DID IT!", 90);
+    text_show(1, time, 108);
+
+    while (frames--) {
+        actors_update();
+        draw();
+    }
+
+    floor_number = 0;
+    seconds      = 0;
+    return start_floor();
+}
+
 /* The floor is over: say why, wait a moment, then start the right floor */
 static zos_err_t end_floor(void)
 {
@@ -167,12 +203,10 @@ static zos_err_t end_floor(void)
     } else {
         audio_effect(SFX_DOOR);
         player_leave();
-        if (++floor_number == FLOORS) {
-            floor_number = 0;
-            text_show(0, "YOU DID IT!", 90);
-        } else {
-            text_show(0, "UP WE GO!", 90);
-        }
+        if (++floor_number == FLOORS)
+            return win();
+
+        text_show(0, "UP WE GO!", 90);
     }
 
     while (frames--) {
@@ -210,6 +244,7 @@ int main(void)
 
         do {
             read_input();
+            run_clock();
             run_spring();
             player_update();
             actors_update();
