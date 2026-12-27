@@ -120,6 +120,12 @@ void actor_place(uint8_t marker, int16_t x, int16_t y)
 
             LOOK(a).tall   = 1;
             LOOK(a).hidden = 1;
+
+            /* neighbors blow at different times */
+            a->timer = (uint8_t)x;
+
+            /* and all start quiet */
+            while (a->timer >= STEAM_WARN) a->timer -= STEAM_WARN;
             break;
     }
 }
