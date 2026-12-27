@@ -132,6 +132,19 @@ static void run_clock(void)
         seconds++;
 }
 
+/* Nothing moves until Start is pressed again. Select still quits. */
+static void pause(void)
+{
+    text_hide();
+    text_show(0, "PAUSED", 100);
+
+    do {
+        read_input();
+        draw();
+    } while (!(pressed & (BUTTON_START | BUTTON_SELECT)));
+    text_hide();
+}
+
 /* Put everything back to the start of the floor */
 static zos_err_t start_floor(void)
 {
@@ -254,6 +267,8 @@ int main(void)
 
         do {
             read_input();
+            if (pressed & BUTTON_START)
+                pause();
             run_clock();
             run_spring();
             player_update();
