@@ -93,7 +93,7 @@ zos_err_t level_load(void)
     if (err != ERR_SUCCESS)
         return err;
 
-    err = load_map("vents.ztm", MAP_SIZE, MAP_SIZE, FRONT_LAYER);
+    err = load_map("lifts.ztm", MAP_SIZE, MAP_SIZE, FRONT_LAYER);
     if (err != ERR_SUCCESS)
         return err;
 
