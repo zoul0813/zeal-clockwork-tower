@@ -168,10 +168,14 @@ static void collect(actor_t* a)
 {
     if (LOOK(a).type == KEY) {
         spring_add(KEY_WINDS);
+        audio_effect(SFX_KEY);
     } else {
         spring_add(GEAR_WINDS);
-        if (++gears_found == GEARS)
+        audio_effect(SFX_GEAR);
+        if (++gears_found == GEARS) {
             level_open_door();
+            audio_effect(SFX_DOOR);
+        }
     }
 
     burst(a);

@@ -111,6 +111,8 @@ static void run_spring(void)
 
     timer = 0;
     spring_lose(1);
+    if (spring < SPRING_LOW && !(spring & 3))
+        audio_effect(SFX_TICK);
 }
 
 /* Put everything back to the start of the floor */
@@ -159,9 +161,11 @@ static zos_err_t end_floor(void)
 
     text_hide();
     if (state == WOUND_DOWN) {
+        audio_effect(SFX_STOP);
         text_show(0, "WOUND DOWN", 90);
         text_show(1, "TRY THIS FLOOR AGAIN", 108);
     } else {
+        audio_effect(SFX_DOOR);
         player_leave();
         if (++floor_number == FLOORS) {
             floor_number = 0;

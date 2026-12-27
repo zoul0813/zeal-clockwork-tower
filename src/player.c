@@ -112,8 +112,12 @@ static void steer(void)
         facing = direction;
     robot->flags = facing < 0 ? SPRITE_FLIP_X : SPRITE_NONE;
     climb(direction);
-    platformer_update(&body, &feel, &control, direction,
-                      (held & BUTTON_B) != 0, (pressed & BUTTON_B) != 0);
+
+    /* it says when a jump starts */
+    if (platformer_update(&body, &feel, &control, direction,
+                          (held & BUTTON_B) != 0,
+                          (pressed & BUTTON_B) != 0))
+        audio_effect(SFX_JUMP);
 }
 
 static void animate(void)
@@ -151,12 +155,14 @@ void player_hurt(int16_t from_x)
     body.vx     = body_px(&body) + BODY_W / 2 < from_x ? -28 : 28;
     body.vy     = -48;
     spring_lose(HURT_COST);
+    audio_effect(SFX_HURT);
 }
 
 /* Off the back of a beetle: higher while Jump is held */
 void player_bounce(void)
 {
     body.vy = held & BUTTON_B ? feel.jump_vel : -56;
+    audio_effect(SFX_STOMP);
 }
 
 /* Through the door */
