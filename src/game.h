@@ -25,7 +25,7 @@ extern uint16_t held, pressed;
 
 #define FLOORS 2
 #define GEARS  6 /* to find on each floor */
-extern uint8_t gears_found;
+extern uint8_t floor_number, gears_found;
 
 /* The spring makes the robot go, and it is always running down */
 #define SPRING_MAX 240
@@ -46,7 +46,7 @@ extern state_t state;
 /* level.c */
 #define HAZARD TF_USER1 /* our own flag, for tiles that hurt */
 zos_err_t level_init(void);
-zos_err_t level_load(void);
+zos_err_t level_load(uint8_t number);
 void level_open_door(void);
 uint8_t level_at_door(void);
 void level_turn_gears(void); /* while the screen is not being drawn */
@@ -58,6 +58,7 @@ void player_update(void);
 void player_draw(void);
 void player_hurt(int16_t from_x);
 void player_bounce(void);
+void player_leave(void);
 void player_ride(const body_t* lift);
 extern body_t body;   /* the part of the robot that touches things */
 extern int8_t facing; /* -1 left, 1 right */

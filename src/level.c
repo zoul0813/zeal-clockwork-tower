@@ -84,16 +84,23 @@ zos_err_t level_init(void)
 }
 
 /* Every time a floor starts */
-zos_err_t level_load(void)
+zos_err_t level_load(uint8_t number)
 {
+    char back[]  = "back1.ztm";
+    char floor[] = "floor1.ztm";
+    zos_err_t err;
+
+    /* the 1 becomes a 2 */
+    back[4]  = '1' + number;
+    floor[5] = '1' + number;
+
     /* the floor comes last: it stays in the map, and that is what the robot
      * stands on */
-    zos_err_t err = load_map("back1.ztm", BACK_W, BACK_H, BACK_LAYER);
-
+    err = load_map(back, BACK_W, BACK_H, BACK_LAYER);
     if (err != ERR_SUCCESS)
         return err;
 
-    err = load_map("lifts.ztm", MAP_SIZE, MAP_SIZE, FRONT_LAYER);
+    err = load_map(floor, MAP_SIZE, MAP_SIZE, FRONT_LAYER);
     if (err != ERR_SUCCESS)
         return err;
 

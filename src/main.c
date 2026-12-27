@@ -11,7 +11,7 @@
 gfx_context screen;
 camera_t camera;
 uint16_t held, pressed;
-uint8_t gears_found;
+uint8_t floor_number, gears_found;
 uint8_t spring;
 state_t state;
 
@@ -116,7 +116,7 @@ static zos_err_t start_floor(void)
     actors_clear();
 
     /* the map says where everyone starts */
-    err = level_load();
+    err = level_load(floor_number);
     if (err != ERR_SUCCESS)
         return err;
 
@@ -140,7 +140,7 @@ static zos_err_t start_floor(void)
     return ERR_SUCCESS;
 }
 
-/* The floor is over: say why, wait a moment, then start again */
+/* The floor is over: say why, wait a moment, then start the right floor */
 static zos_err_t end_floor(void)
 {
     uint8_t frames = 150;
@@ -149,8 +149,13 @@ static zos_err_t end_floor(void)
         text_show(0, "WOUND DOWN", 90);
         text_show(1, "TRY THIS FLOOR AGAIN", 108);
     } else {
-        text_show(0, "THE DOOR IS OPEN!", 90);
-        text_show(1, "YOU DID IT", 108);
+        player_leave();
+        if (++floor_number == FLOORS) {
+            floor_number = 0;
+            text_show(0, "YOU DID IT!", 90);
+        } else {
+            text_show(0, "UP WE GO!", 90);
+        }
     }
 
     while (frames--) {

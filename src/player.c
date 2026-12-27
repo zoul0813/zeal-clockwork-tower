@@ -159,6 +159,12 @@ void player_bounce(void)
     body.vy = held & BUTTON_B ? feel.jump_vel : -56;
 }
 
+/* Through the door */
+void player_leave(void)
+{
+    hidden = 1;
+}
+
 /* Stand on a lift */
 void player_ride(const body_t* lift)
 {

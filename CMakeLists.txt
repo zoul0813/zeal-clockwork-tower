@@ -44,8 +44,6 @@ gif2zeal(clockwork FILES
 tiled2zeal(clockwork FILES
     assets/floor1.tmx
     assets/back1.tmx
-    assets/vents.tmx
-    assets/lifts.tmx
     assets/floor2.tmx
     assets/back2.tmx
 )
