@@ -4,7 +4,9 @@
 #include <zgdk/sprites.h>
 #include "game.h"
 
-#define SPEED 2 /* pixels a frame */
+#define SPEED   2 /* pixels a frame */
+#define GRAVITY 1 /* added to the fall, every frame */
+#define FLOOR_Y 192
 
 static const uint8_t RUN[]  = { ROBOT_RUN1, ROBOT_RUN2, ROBOT_RUN3,
                                 ROBOT_RUN4, ROBOT_RUN5, ROBOT_RUN6 };
@@ -17,6 +19,7 @@ static const anim_def idle = { IDLE, 4, 24, ANIM_LOOP };
 static anim_t animation;
 
 static gfx_sprite* robot;
+static int16_t fall; /* pixels a frame, down is positive */
 
 zos_err_t player_init(void)
 {
@@ -27,7 +30,7 @@ zos_err_t player_init(void)
         return ERR_NO_MORE_MEMORY;
 
     robot->x = 168;
-    robot->y = 120;
+    robot->y = 60;
 
     /* two tiles tall */
     robot->options = SPRITE_OPTION_32PX;
@@ -46,16 +49,17 @@ static void move(void)
         robot->flags  = SPRITE_NONE;
     }
 
-    if (buttons & BUTTON_UP)
-        robot->y -= SPEED;
-    if (buttons & BUTTON_DOWN)
-        robot->y += SPEED;
+    fall     += GRAVITY;
+    robot->y += fall;
+    if (robot->y >= FLOOR_Y) {
+        robot->y = FLOOR_Y;
+        fall     = 0;
+    }
 }
 
 static void animate(void)
 {
-    uint16_t moving = buttons & (BUTTON_LEFT | BUTTON_RIGHT | BUTTON_UP |
-                                 BUTTON_DOWN);
+    uint16_t moving = buttons & (BUTTON_LEFT | BUTTON_RIGHT);
 
     anim_play(&animation, moving ? &run : &idle);
     robot->tile = anim_tick(&animation);
