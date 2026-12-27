@@ -114,6 +114,9 @@ static void update_beetle(actor_t* a)
         !(tileflags_at(ahead, feet) & (TF_SOLID | TF_ONEWAY)))
         b->vx = -b->vx;
     LOOK(a).flip = b->vx > 0 ? SPRITE_FLIP_X : SPRITE_NONE;
+
+    if (body_overlap(b, &body))
+        player_hurt(body_px(b) + (b->w >> 1));
 }
 
 void actors_update(void)
