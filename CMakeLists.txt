@@ -27,26 +27,32 @@ add_executable(clockwork
 )
 target_link_libraries(clockwork PUBLIC zgdk zvb_gfx zvb_sound zvb_dma)
 
-# Images: GIF in, colors (.ztp) and tiles (.zts) out
-gif2zeal(clockwork FILES
+# Images: compressed, and cut into pieces that fit a 4096 byte buffer
+# (.tch). They are all drawn with the same colors, so they share one
+# palette.
+tileset_chunks(clockwork MAX 4096 PALETTE assets/robot.ztp FILES
     assets/robot.gif
     assets/tower.gif
     assets/backdrop.gif
-    assets/gear.gif
-    assets/font.gif
-    assets/gears.gif
-    assets/key.gif
-    assets/gauge.gif
-    assets/beetle.gif
-    assets/spark.gif
     assets/steam.gif
+    assets/gear.gif
+    assets/key.gif
+    assets/beetle.gif
     assets/lift.gif
-    assets/dawn.gif
+    assets/spark.gif
+    assets/gauge.gif
+    assets/font.gif
 )
 
 # A whole-screen image: keep each different tile once, and make the map
 # that puts them back
-gif2zeal(clockwork FILES assets/title.gif UNIQUE TILEMAP)
+tileset_chunks(clockwork MAX 4096 UNIQUE TILEMAP FILES assets/title.gif)
+
+# Colors only: the lit gears, and dawn
+gif2zeal(clockwork FILES
+    assets/gears.gif
+    assets/dawn.gif
+)
 
 # Maps: drawn in Tiled, turned into tile numbers (.ztm)
 tiled2zeal(clockwork FILES

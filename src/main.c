@@ -28,11 +28,11 @@ static const struct {
     const char* file;
     uint8_t first_tile;
 } IMAGES[] = {
-    { "tower.zts", TOWER_TILES },   { "backdrop.zts", BACKDROP_TILES },
-    { "robot.zts", ROBOT_TILES },   { "steam.zts", STEAM_TILES },
-    { "gear.zts", GEAR_TILES },     { "key.zts", KEY_TILES },
-    { "beetle.zts", BEETLE_TILES }, { "lift.zts", LIFT_TILES },
-    { "spark.zts", SPARK_TILES },   { "gauge.zts", GAUGE_TILES },
+    { "tower.tch", TOWER_TILES },   { "backdrop.tch", BACKDROP_TILES },
+    { "robot.tch", ROBOT_TILES },   { "steam.tch", STEAM_TILES },
+    { "gear.tch", GEAR_TILES },     { "key.tch", KEY_TILES },
+    { "beetle.tch", BEETLE_TILES }, { "lift.tch", LIFT_TILES },
+    { "spark.tch", SPARK_TILES },   { "gauge.tch", GAUGE_TILES },
 };
 #define IMAGE_COUNT (sizeof(IMAGES) / sizeof(IMAGES[0]))
 
@@ -64,7 +64,7 @@ static zos_err_t init(void)
 
     /* the title needs letters before the tower is loaded, and nothing ever
      * covers them */
-    err = load_tiles(&screen, "font.zts", FONT_TILES);
+    err = load_tiles(&screen, "font.tch", FONT_TILES);
     if (err != ERR_SUCCESS)
         return err;
 

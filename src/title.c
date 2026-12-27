@@ -23,7 +23,7 @@ static zos_err_t show_image(void)
     text_hide();
     camera_set(&camera, 0, 0);
 
-    err = load_tiles(&screen, "title.zts", 0);
+    err = load_tiles(&screen, "title.tch", 0);
     if (err != ERR_SUCCESS)
         return err;
 

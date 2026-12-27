@@ -97,7 +97,7 @@
 /* Read a whole file into memory */
 zos_err_t load_file(const char* name, void* buffer, uint16_t size);
 
-/* Copy colors (.ztp) and tiles (.zts) into video memory */
+/* Copy colors (.ztp) and tiles (.tch) into video memory */
 zos_err_t load_palette(gfx_context* screen, const char* name);
 zos_err_t load_tiles(gfx_context* screen, const char* name,
                      uint8_t first_tile);
