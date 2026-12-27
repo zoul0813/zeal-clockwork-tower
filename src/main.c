@@ -55,6 +55,8 @@ static zos_err_t init(void)
     err = level_init();
     if (err != ERR_SUCCESS)
         return err;
+
+    audio_init();
     return camera_init_view(&camera, MAP_SIZE * 16, MAP_SIZE * 16, 320,
                             240);
 }
@@ -87,6 +89,7 @@ static void draw(void)
         sprites_render(&screen);
     level_turn_gears();
     gfx_wait_end_vblank(&screen);
+    audio_tick();
 }
 
 void spring_add(uint8_t steps)
@@ -183,6 +186,7 @@ static zos_err_t end_floor(void)
 /* Give the screen back to Zeal 8-bit OS */
 static void leave(void)
 {
+    audio_close();
     camera_set(&camera, 0, 0);
     camera_scroll_layer(&camera, FRONT_LAYER, 0, 0);
     camera_scroll_layer(&camera, BACK_LAYER, 0, 0);
@@ -198,6 +202,8 @@ int main(void)
         err = start_floor();
 
     if (err == ERR_SUCCESS) {
+        audio_play(SONG_TOWER);
+
         do {
             read_input();
             run_spring();
