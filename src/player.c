@@ -4,10 +4,14 @@
 #include <zgdk/sprites.h>
 #include "game.h"
 
-#define SPEED   2 /* pixels a frame */
-#define GRAVITY 1 /* added to the fall, every frame */
-#define JUMP    (-10)
-#define FLOOR_Y 192
+/* Positions and speeds count in sixteenths of a pixel */
+#define PIXELS(n)    ((n) * 16)
+#define TO_PIXELS(n) ((n) >> 4)
+
+#define SPEED   28 /* 1.75 pixels a frame */
+#define GRAVITY 4  /* a quarter of a pixel, every frame */
+#define JUMP    (-86)
+#define FLOOR_Y PIXELS(192)
 
 static const uint8_t RUN[]  = { ROBOT_RUN1, ROBOT_RUN2, ROBOT_RUN3,
                                 ROBOT_RUN4, ROBOT_RUN5, ROBOT_RUN6 };
@@ -24,7 +28,8 @@ static const anim_def drop     = { FALLING, 1, 1, ANIM_LOOP };
 static anim_t animation;
 
 static gfx_sprite* robot;
-static int16_t fall; /* pixels a frame, down is positive */
+static int16_t x, y;
+static int16_t fall; /* how fast, down is positive */
 static uint8_t on_ground;
 
 zos_err_t player_init(void)
@@ -35,8 +40,8 @@ zos_err_t player_init(void)
     if (!robot)
         return ERR_NO_MORE_MEMORY;
 
-    robot->x = 168;
-    robot->y = 60;
+    x = PIXELS(168);
+    y = PIXELS(60);
 
     /* two tiles tall */
     robot->options = SPRITE_OPTION_32PX;
@@ -46,12 +51,12 @@ zos_err_t player_init(void)
 static void move(void)
 {
     if (held & BUTTON_LEFT) {
-        robot->x     -= SPEED;
+        x            -= SPEED;
         robot->flags  = SPRITE_FLIP_X;
     }
 
     if (held & BUTTON_RIGHT) {
-        robot->x     += SPEED;
+        x            += SPEED;
         robot->flags  = SPRITE_NONE;
     }
 
@@ -59,12 +64,15 @@ static void move(void)
         fall = JUMP;
     on_ground  = 0;
     fall      += GRAVITY;
-    robot->y  += fall;
-    if (robot->y >= FLOOR_Y) {
-        robot->y  = FLOOR_Y;
+    y         += fall;
+    if (y >= FLOOR_Y) {
+        y         = FLOOR_Y;
         fall      = 0;
         on_ground = 1;
     }
+
+    robot->x = TO_PIXELS(x);
+    robot->y = TO_PIXELS(y);
 }
 
 static void animate(void)
