@@ -64,7 +64,9 @@ static void draw(void)
     player_draw();
     gfx_wait_vblank(&screen);
     camera_scroll_layer(&camera, FRONT_LAYER, 0, 0);
-    camera_scroll_layer(&camera, BACK_LAYER, 0, 0);
+
+    /* half speed looks further away */
+    camera_scroll_layer(&camera, BACK_LAYER, 1, 1);
     sprites_render(&screen);
     gfx_wait_end_vblank(&screen);
 }

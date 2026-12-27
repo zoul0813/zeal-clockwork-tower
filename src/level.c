@@ -3,7 +3,6 @@
 #include <zgdk/tilemap/flags.h>
 #include "game.h"
 
-
 #define SOLID TF_SOLID
 #define PLANK TF_ONEWAY /* stand on it, or jump up through it */
 
@@ -24,41 +23,41 @@ TILEFLAGS_DEFINE_CACHE(MAP_SIZE);
 static uint8_t map[MAP_SIZE * MAP_SIZE];
 static Tilemap tilemap;
 
-/* Bricks behind everything, in four kinds so the wall does not look
- * stamped */
-static void draw_wall(void)
+static zos_err_t load_map(const char* name, uint8_t width, uint8_t height,
+                          uint8_t layer)
 {
-    uint8_t row[MAP_SIZE];
-    uint8_t x, y;
+    uint16_t i, size = (uint16_t)width * height;
+    zos_err_t err = load_file(name, map, size);
 
-    for (y = 0; y < MAP_SIZE; y++) {
-        for (x = 0; x < MAP_SIZE; x++)
-            row[x] = TILE_WALL + ((x * 5 + y * 3 + x * y) & 3);
+    if (err != ERR_SUCCESS)
+        return err;
 
-        gfx_tilemap_load(&screen, row, MAP_SIZE, BACK_LAYER, 0, y);
-    }
+    /* a cell left empty in Tiled is 255 here; our see-through tile is 0 */
+    for (i = 0; i < size; i++)
+        if (map[i] == 255)
+            map[i] = 0;
+
+    return tilemap_load(&screen, &tilemap, map, width, height, layer, 0, 0);
 }
 
 zos_err_t level_load(void)
 {
-    uint16_t i;
     zos_err_t err = load_tiles(&screen, "tower.zts", TOWER_TILES);
 
     if (err != ERR_SUCCESS)
         return err;
 
-    draw_wall();
-    err = load_file("floor1.ztm", map, sizeof(map));
+    err = load_tiles(&screen, "backdrop.zts", BACKDROP_TILES);
     if (err != ERR_SUCCESS)
         return err;
 
-    /* a cell left empty in Tiled is 255 here; our see-through tile is 0 */
-    for (i = 0; i < sizeof(map); i++)
-        if (map[i] == 255)
-            map[i] = 0;
+    /* the floor comes last: it stays in the map, and that is what the robot
+     * stands on */
+    err = load_map("back1.ztm", BACK_W, BACK_H, BACK_LAYER);
+    if (err != ERR_SUCCESS)
+        return err;
 
-    err = tilemap_load(&screen, &tilemap, map, MAP_SIZE, MAP_SIZE,
-                       FRONT_LAYER, 0, 0);
+    err = load_map("floor1.ztm", MAP_SIZE, MAP_SIZE, FRONT_LAYER);
     if (err != ERR_SUCCESS)
         return err;
 

@@ -12,6 +12,9 @@
 #define FRONT_LAYER 1
 
 #define MAP_SIZE 40 /* tiles, both ways */
+/* the backdrop moves at half speed, so it can be smaller */
+#define BACK_W 30
+#define BACK_H 28
 
 /* main.c */
 extern gfx_context screen;
