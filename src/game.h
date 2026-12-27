@@ -32,6 +32,13 @@ extern uint8_t gears_found;
 #define SPRING_RATE 15
 extern uint8_t spring;
 
+typedef enum {
+    PLAYING,
+    WOUND_DOWN,
+    CLIMBED
+} state_t;
+extern state_t state;
+
 /* level.c */
 zos_err_t level_init(void);
 zos_err_t level_load(void);

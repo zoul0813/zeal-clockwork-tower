@@ -13,6 +13,7 @@ camera_t camera;
 uint16_t held, pressed;
 uint8_t gears_found;
 uint8_t spring;
+state_t state;
 
 static gfx_sprite sprites[SPRITES];
 
@@ -112,6 +113,7 @@ static zos_err_t start_floor(void)
 
     gears_found = 0;
     spring      = SPRING_MAX;
+    state       = PLAYING;
     draw();
 
     /* forget keys let go while loading */
@@ -120,15 +122,28 @@ static zos_err_t start_floor(void)
     return ERR_SUCCESS;
 }
 
-/* Let the machinery turn for a moment, then start again */
-static zos_err_t win(void)
+/* The floor is over: say why, wait a moment, then start again */
+static zos_err_t end_floor(void)
 {
     uint8_t frames = 150;
 
-    text_show(0, "THE DOOR IS OPEN!", 90);
-    text_show(1, "YOU DID IT", 108);
+    if (state == WOUND_DOWN) {
+        text_show(0, "WOUND DOWN", 90);
+        text_show(1, "TRY THIS FLOOR AGAIN", 108);
+    } else {
+        text_show(0, "THE DOOR IS OPEN!", 90);
+        text_show(1, "YOU DID IT", 108);
+    }
 
-    while (frames--) draw();
+    while (frames--) {
+        if (state == WOUND_DOWN)
+            player_update();
+
+        /* the tower does not stop for us */
+        actors_update();
+        draw();
+    }
+
     return start_floor();
 }
 
@@ -155,9 +170,13 @@ int main(void)
             run_spring();
             player_update();
             actors_update();
-            if (level_at_door())
-                err = win();
+            if (spring == 0)
+                state = WOUND_DOWN;
+            else if (level_at_door())
+                state = CLIMBED;
             draw();
+            if (state != PLAYING)
+                err = end_floor();
         } while (err == ERR_SUCCESS && !(held & BUTTON_SELECT));
     }
 

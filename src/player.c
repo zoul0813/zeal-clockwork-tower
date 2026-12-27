@@ -129,8 +129,24 @@ static void animate(void)
     robot->tile = anim_tick(&animation);
 }
 
+/* No spring left: stop listening, and drop to the ground */
+static void wind_down(void)
+{
+    body.vx = 0;
+
+    /* let go of the ladder */
+    body.state &= ~BODY_PASS_ONEWAY;
+    platformer_move(&body, &feel);
+    robot->tile = ROBOT_OFF;
+}
+
 void player_update(void)
 {
+    if (state == WOUND_DOWN) {
+        wind_down();
+        return;
+    }
+
     move();
     animate();
 }
