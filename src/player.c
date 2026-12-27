@@ -39,7 +39,7 @@ static const anim_def drop     = { FALLING, 1, 1, ANIM_LOOP };
 static anim_t animation;
 
 static gfx_sprite* robot;
-static body_t body;
+body_t body;
 static platformer_state_t control;
 
 zos_err_t player_init(void)
@@ -75,11 +75,6 @@ static void move(void)
     platformer_update(&body, &feel, &control, direction,
                       (held & BUTTON_B) != 0, (pressed & BUTTON_B) != 0);
     platformer_move(&body, &feel);
-
-    /* sprites are placed 16 pixels right and down; the body sits 3 in and 6
-     * down inside the sprite */
-    robot->x = body_px(&body) + 16 - 3;
-    robot->y = body_py(&body) + 16 - 6;
 }
 
 static void animate(void)
@@ -98,4 +93,13 @@ void player_update(void)
 {
     move();
     animate();
+}
+
+/* From a place in the tower to a place on the screen. Sprites are placed 16
+ * pixels right and down, and the body sits 3 in and 6 down inside the
+ * sprite. */
+void player_draw(void)
+{
+    robot->x = body_px(&body) - camera.x + 16 - 3;
+    robot->y = body_py(&body) - camera.y + 16 - 6;
 }

@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include <zos_errors.h>
 #include <zvb_gfx.h>
+#include <zgdk/camera.h>
+#include <zgdk/physics/body.h>
 #include "assets.h"
 
 #define BACK_LAYER  0
@@ -13,6 +15,7 @@
 
 /* main.c */
 extern gfx_context screen;
+extern camera_t camera;
 /* buttons down now, and buttons that just went down */
 extern uint16_t held, pressed;
 
@@ -22,5 +25,7 @@ zos_err_t level_load(void);
 /* player.c */
 zos_err_t player_init(void);
 void player_update(void);
+void player_draw(void);
+extern body_t body; /* the part of the robot that touches things */
 
 #endif

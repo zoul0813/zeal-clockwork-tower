@@ -9,6 +9,7 @@
 #define SPRITES 1
 
 gfx_context screen;
+camera_t camera;
 uint16_t held, pressed;
 
 static gfx_sprite sprites[SPRITES];
@@ -39,6 +40,10 @@ static zos_err_t init(void)
     if (err != ERR_SUCCESS)
         return err;
 
+    err = camera_init_view(&camera, MAP_SIZE * 16, MAP_SIZE * 16, 320, 240);
+    if (err != ERR_SUCCESS)
+        return err;
+
     gfx_enable_screen(1);
     return ERR_SUCCESS;
 }
@@ -54,7 +59,12 @@ static void read_input(void)
 /* Sprites change while the screen is not being drawn, so nothing tears */
 static void draw(void)
 {
+    camera_follow_target(&camera, body_px(&body), body_py(&body), body.w,
+                         body.h, 0);
+    player_draw();
     gfx_wait_vblank(&screen);
+    camera_scroll_layer(&camera, FRONT_LAYER, 0, 0);
+    camera_scroll_layer(&camera, BACK_LAYER, 0, 0);
     sprites_render(&screen);
     gfx_wait_end_vblank(&screen);
 }
@@ -62,6 +72,9 @@ static void draw(void)
 /* Give the screen back to Zeal 8-bit OS */
 static void leave(void)
 {
+    camera_set(&camera, 0, 0);
+    camera_scroll_layer(&camera, FRONT_LAYER, 0, 0);
+    camera_scroll_layer(&camera, BACK_LAYER, 0, 0);
     sprites_clear(&screen);
     ioctl(DEV_STDOUT, CMD_RESET_SCREEN, NULL);
 }
