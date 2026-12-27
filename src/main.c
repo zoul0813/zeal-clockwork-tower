@@ -9,7 +9,7 @@
 #define SPRITES 1
 
 gfx_context screen;
-uint16_t buttons;
+uint16_t held, pressed;
 
 static gfx_sprite sprites[SPRITES];
 
@@ -39,6 +39,14 @@ static zos_err_t init(void)
     return ERR_SUCCESS;
 }
 
+static void read_input(void)
+{
+    uint16_t before = held;
+
+    held    = input_read();
+    pressed = held & ~before;
+}
+
 /* Sprites change while the screen is not being drawn, so nothing tears */
 static void draw(void)
 {
@@ -60,10 +68,10 @@ int main(void)
 
     if (err == ERR_SUCCESS) {
         do {
-            buttons = input_read();
+            read_input();
             player_update();
             draw();
-        } while (!(buttons & BUTTON_SELECT));
+        } while (!(held & BUTTON_SELECT));
     }
 
     leave();

@@ -8,7 +8,8 @@
 
 /* main.c */
 extern gfx_context screen;
-extern uint16_t buttons;
+/* buttons down now, and buttons that just went down */
+extern uint16_t held, pressed;
 
 /* player.c */
 zos_err_t player_init(void);
