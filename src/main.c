@@ -90,6 +90,11 @@ void spring_add(uint8_t steps)
     spring = spring > SPRING_MAX - steps ? SPRING_MAX : spring + steps;
 }
 
+void spring_lose(uint8_t steps)
+{
+    spring = spring > steps ? spring - steps : 0;
+}
+
 static void run_spring(void)
 {
     static uint8_t timer;
@@ -98,8 +103,7 @@ static void run_spring(void)
         return;
 
     timer = 0;
-    if (spring)
-        spring--;
+    spring_lose(1);
 }
 
 /* Put everything back to the start of the floor */

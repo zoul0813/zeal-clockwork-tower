@@ -1,6 +1,5 @@
 /* The floor of the tower that the robot is on */
 #include <zgdk/tilemap.h>
-#include <zgdk/tilemap/flags.h>
 #include "game.h"
 
 #define SOLID  TF_SOLID
@@ -18,6 +17,7 @@ static const uint8_t TILE_FLAGS[256] = {
     [TILE_GIRDER] = PLANK, PLANK, PLANK,
     [TILE_LADDER_TOP] = LADDER | PLANK, [TILE_LADDER] = LADDER,
     [TILE_CRATE] = SOLID,
+    [TILE_SPIKES] = HAZARD,
 };
 /* clang-format on */
 TILEFLAGS_DEFINE_CACHE(MAP_SIZE);

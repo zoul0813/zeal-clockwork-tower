@@ -6,6 +6,7 @@
 #include <zvb_gfx.h>
 #include <zgdk/camera.h>
 #include <zgdk/physics/body.h>
+#include <zgdk/tilemap/flags.h>
 #include "assets.h"
 
 #define BACK_LAYER  0
@@ -32,6 +33,7 @@ extern uint8_t gears_found;
 #define SPRING_RATE 15
 extern uint8_t spring;
 void spring_add(uint8_t steps);
+void spring_lose(uint8_t steps);
 
 typedef enum {
     PLAYING,
@@ -41,6 +43,7 @@ typedef enum {
 extern state_t state;
 
 /* level.c */
+#define HAZARD TF_USER1 /* our own flag, for tiles that hurt */
 zos_err_t level_init(void);
 zos_err_t level_load(void);
 void level_open_door(void);
@@ -52,6 +55,7 @@ zos_err_t player_init(void);
 void player_spawn(int16_t x, int16_t y);
 void player_update(void);
 void player_draw(void);
+void player_hurt(void);
 extern body_t body; /* the part of the robot that touches things */
 
 /* actors.c */

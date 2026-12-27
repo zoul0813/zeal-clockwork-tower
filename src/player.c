@@ -10,6 +10,7 @@
 #define BODY_H 26
 
 #define CLIMB_SPEED 20
+#define HURT_COST   40 /* of the 240 in a full spring */
 
 /* How the robot moves, in sixteenths of a pixel each frame */
 static const platformer_config_t feel = {
@@ -129,6 +130,24 @@ static void animate(void)
     robot->tile = anim_tick(&animation);
 }
 
+void player_hurt(void)
+{
+    /* the floor is already over */
+    if (state != PLAYING)
+        return;
+
+    spring_lose(HURT_COST);
+}
+
+/* Look at the tile just above the robot's feet */
+static void check_spikes(void)
+{
+    if (tileflags_at(body_px(&body) + BODY_W / 2,
+                     body_py(&body) + BODY_H - 5) &
+        HAZARD)
+        player_hurt();
+}
+
 /* No spring left: stop listening, and drop to the ground */
 static void wind_down(void)
 {
@@ -148,6 +167,7 @@ void player_update(void)
     }
 
     move();
+    check_spikes();
     animate();
 }
 
