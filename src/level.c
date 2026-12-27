@@ -3,8 +3,9 @@
 #include <zgdk/tilemap/flags.h>
 #include "game.h"
 
-#define SOLID TF_SOLID
-#define PLANK TF_ONEWAY /* stand on it, or jump up through it */
+#define SOLID  TF_SOLID
+#define PLANK  TF_ONEWAY /* stand on it, or jump up through it */
+#define LADDER TF_LADDER
 
 /* What the robot can do with each tile. Anything not listed is only
  * scenery. */
@@ -15,6 +16,7 @@ static const uint8_t TILE_FLAGS[256] = {
     [TILE_BLOCK] = SOLID, SOLID, SOLID,
     [TILE_PLANK] = PLANK, PLANK, PLANK,
     [TILE_GIRDER] = PLANK, PLANK, PLANK,
+    [TILE_LADDER_TOP] = LADDER | PLANK, [TILE_LADDER] = LADDER,
     [TILE_CRATE] = SOLID,
 };
 /* clang-format on */

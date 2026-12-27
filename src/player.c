@@ -9,6 +9,8 @@
 #define BODY_W 10
 #define BODY_H 26
 
+#define CLIMB_SPEED 20
+
 /* How the robot moves, in sixteenths of a pixel each frame */
 static const platformer_config_t feel = {
     .gravity  = 4,
@@ -58,6 +60,22 @@ zos_err_t player_init(void)
     return load_tiles(&screen, "robot.zts", ROBOT_TILES);
 }
 
+/* Up or Down takes hold of a ladder. Left, Right or Jump lets go. */
+static void climb(int8_t direction)
+{
+    uint8_t up   = (held & BUTTON_UP) != 0;
+    uint8_t down = (held & BUTTON_DOWN) != 0;
+
+    if (!platformer_ladder(&body, up, down, direction, CLIMB_SPEED))
+        return;
+
+    /* hold on to the middle of the ladder */
+    if (!direction) {
+        int16_t center = body_px(&body) + BODY_W / 2;
+        body.x         = PHYSICS_FP((center & ~15) + 8 - BODY_W / 2);
+    }
+}
+
 static void move(void)
 {
     int8_t direction = 0;
@@ -72,6 +90,7 @@ static void move(void)
         robot->flags = SPRITE_NONE;
     }
 
+    climb(direction);
     platformer_update(&body, &feel, &control, direction,
                       (held & BUTTON_B) != 0, (pressed & BUTTON_B) != 0);
     platformer_move(&body, &feel);
