@@ -11,6 +11,13 @@
 #define TILE_WALL   48 /* plain bricks, four kinds */
 #define ROBOT_TILES 144
 
+/* The tower's pieces that the robot can touch */
+#define TILE_STONE  1 /* 15 of them, for every kind of edge */
+#define TILE_BLOCK  16
+#define TILE_PLANK  19 /* left, middle and right */
+#define TILE_GIRDER 22 /* left, middle and right */
+#define TILE_CRATE  32
+
 /* The robot's images: two tiles each, head first */
 #define ROBOT_STAND   144
 #define ROBOT_BREATHE 146
