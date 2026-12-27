@@ -31,6 +31,7 @@ extern uint8_t gears_found;
 /* frames for each step: a full spring runs for a minute */
 #define SPRING_RATE 15
 extern uint8_t spring;
+void spring_add(uint8_t steps);
 
 typedef enum {
     PLAYING,

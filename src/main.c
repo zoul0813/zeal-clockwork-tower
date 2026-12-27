@@ -85,6 +85,11 @@ static void draw(void)
     gfx_wait_end_vblank(&screen);
 }
 
+void spring_add(uint8_t steps)
+{
+    spring = spring > SPRING_MAX - steps ? SPRING_MAX : spring + steps;
+}
+
 static void run_spring(void)
 {
     static uint8_t timer;

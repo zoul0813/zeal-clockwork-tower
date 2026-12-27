@@ -12,11 +12,17 @@ typedef animated_physics_entity_t actor_t;
 
 /* the kinds of actor */
 enum {
-    GEAR
+    GEAR,
+    KEY
 };
 
+#define GEAR_WINDS 24 /* how much spring each one gives back */
+#define KEY_WINDS  96
+
 static const uint8_t TURNING[] = { GEAR1, GEAR2, GEAR3, GEAR4 };
+static const uint8_t SHINING[] = { KEY1, KEY2, KEY3, KEY2 };
 static const anim_def turning  = { TURNING, 4, 6, ANIM_LOOP };
+static const anim_def shining  = { SHINING, 4, 8, ANIM_LOOP };
 
 static entity_pool_t actors;
 static actor_t storage[ACTORS];
@@ -63,7 +69,21 @@ void actor_place(uint8_t marker, int16_t x, int16_t y)
 {
     switch (marker) {
         case MARK_GEAR: spawn(GEAR, x, y, 2, 2, 12, &turning); break;
+        case MARK_KEY: spawn(KEY, x, y, 2, 1, 14, &shining); break;
     }
+}
+
+static void collect(actor_t* a)
+{
+    if (LOOK(a).type == KEY) {
+        spring_add(KEY_WINDS);
+    } else {
+        spring_add(GEAR_WINDS);
+        if (++gears_found == GEARS)
+            level_open_door();
+    }
+
+    entity_pool_free(&actors, a);
 }
 
 void actors_update(void)
@@ -72,11 +92,8 @@ void actors_update(void)
 
     ENTITY_POOL_FOR_EACH(&actors, a, physics.visual.type) {
         LOOK(a).sprite->tile = anim_tick(&a->anim);
-        if (body_overlap(&BODY(a), &body)) {
-            entity_pool_free(&actors, a);
-            if (++gears_found == GEARS)
-                level_open_door();
-        }
+        if (body_overlap(&BODY(a), &body))
+            collect(a);
     }
 }
 
