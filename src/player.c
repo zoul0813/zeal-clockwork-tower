@@ -11,6 +11,8 @@
 
 #define CLIMB_SPEED 20
 #define HURT_COST   40 /* of the 240 in a full spring */
+/* flashing: nothing can hurt the robot again yet */
+#define HURT_FRAMES 90
 
 /* How the robot moves, in sixteenths of a pixel each frame */
 static const platformer_config_t feel = {
@@ -46,6 +48,8 @@ static anim_t animation;
 static gfx_sprite* robot;
 body_t body;
 static platformer_state_t control;
+static uint8_t hurt; /* frames of flashing left */
+static uint8_t hidden;
 
 zos_err_t player_init(void)
 {
@@ -64,6 +68,7 @@ zos_err_t player_init(void)
 void player_spawn(int16_t x, int16_t y)
 {
     platformer_init(&body, &control, x + 3, y + 6, BODY_W, BODY_H);
+    hurt = hidden = 0;
 }
 
 /* Up or Down takes hold of a ladder. Left, Right or Jump lets go. */
@@ -135,7 +140,10 @@ void player_hurt(void)
     /* the floor is already over */
     if (state != PLAYING)
         return;
+    if (hurt)
+        return;
 
+    hurt = HURT_FRAMES;
     spring_lose(HURT_COST);
 }
 
@@ -157,6 +165,7 @@ static void wind_down(void)
     body.state &= ~BODY_PASS_ONEWAY;
     platformer_move(&body, &feel);
     robot->tile = ROBOT_OFF;
+    hidden      = 0;
 }
 
 void player_update(void)
@@ -166,9 +175,14 @@ void player_update(void)
         return;
     }
 
+    if (hurt)
+        hurt--;
     move();
     check_spikes();
     animate();
+
+    /* four frames on, four frames off */
+    hidden = hurt & 4;
 }
 
 /* From a place in the tower to a place on the screen. Sprites are placed 16
@@ -178,4 +192,8 @@ void player_draw(void)
 {
     robot->x = body_px(&body) - camera.x + 16 - 3;
     robot->y = body_py(&body) - camera.y + 16 - 6;
+
+    /* off the left edge */
+    if (hidden)
+        robot->x = 0;
 }
