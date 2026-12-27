@@ -42,12 +42,14 @@ typedef enum {
     CLIMBED
 } state_t;
 extern state_t state;
+extern uint16_t seconds; /* since the climb began */
 
 void read_input(void);
 void draw(void);
 
 /* title.c */
 uint8_t title_run(void);
+zos_err_t ending_run(void);
 
 /* level.c */
 #define HAZARD TF_USER1 /* our own flag, for tiles that hurt */

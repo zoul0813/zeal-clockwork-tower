@@ -16,8 +16,8 @@ uint8_t spring;
 state_t state;
 
 static gfx_sprite sprites[SPRITES];
-static uint16_t seconds; /* how long this climb has taken */
-static uint8_t banner;   /* frames left to show the name of the floor */
+uint16_t seconds;      /* how long this climb has taken */
+static uint8_t banner; /* frames left to show the name of the floor */
 
 static const char* const NAMES[FLOORS] = { "THE WORKSHOP", "THE GEARWORKS",
                                            "THE BELFRY" };
@@ -218,31 +218,6 @@ static zos_err_t start_floor(void)
     return ERR_SUCCESS;
 }
 
-/* Out of the last door */
-static void win(void)
-{
-    char time[]    = "TIME 00:00";
-    char record[]  = "BEST 00:00";
-    uint8_t frames = 250;
-
-    write_time(time + 5, seconds);
-    text_show(0, "YOU DID IT!", 90);
-    text_show(1, time, 108);
-    if (seconds < best) {
-        best = seconds;
-        best_save();
-        text_show(2, "NEW BEST TIME", 126);
-    } else {
-        write_time(record + 5, best);
-        text_show(2, record, 126);
-    }
-
-    while (frames--) {
-        actors_update();
-        draw();
-    }
-}
-
 /* The floor is over: say why, wait a moment, then start the right floor */
 static zos_err_t end_floor(void)
 {
@@ -256,11 +231,7 @@ static zos_err_t end_floor(void)
     } else {
         audio_effect(SFX_DOOR);
         player_leave();
-        if (++floor_number == FLOORS) {
-            win();
-            return ERR_SUCCESS;
-        }
-
+        floor_number++;
         text_show(0, "UP WE GO!", 90);
     }
 
@@ -273,7 +244,7 @@ static zos_err_t end_floor(void)
         draw();
     }
 
-    return start_floor();
+    return floor_number < FLOORS ? start_floor() : ending_run();
 }
 
 /* One climb, from the first floor to the last door */

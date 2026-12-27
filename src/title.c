@@ -1,4 +1,5 @@
-/* The first thing the player sees */
+/* The first and the last thing the player sees: one image, by night and
+ * by day */
 #include <zgdk/input.h>
 #include <zgdk/tilemap.h>
 #include "game.h"
@@ -74,4 +75,52 @@ uint8_t title_run(void)
     /* let go before we start loading */
     while (held) read_input();
     return 1;
+}
+
+static void wait(uint8_t frames)
+{
+    while (frames--) {
+        read_input();
+        draw();
+    }
+}
+
+zos_err_t ending_run(void)
+{
+    char time[] = "TIME 00:00";
+    uint8_t strike, record = seconds < best;
+    zos_err_t err = show_image();
+
+    if (err != ERR_SUCCESS)
+        return err;
+
+    wait(60);
+
+    /* on the first stroke the hands jump to twelve and morning comes */
+    err = load_palette(&screen, "dawn.ztp");
+    if (err != ERR_SUCCESS)
+        return err;
+
+    for (strike = 0; strike < 12; strike++) {
+        audio_effect(SFX_BELL);
+        wait(strike < 3 ? 64 : 34);
+    }
+
+    audio_play(SONG_DAWN);
+    if (record) {
+        best = seconds;
+        best_save();
+    }
+
+    write_time(time + 5, seconds);
+    text_show(0, "THE CLOCK STRIKES!", 170);
+    text_show(1, time, 188);
+    if (record)
+        text_show(2, "NEW BEST TIME", 206);
+
+    do {
+        read_input();
+        draw();
+    } while (!(pressed & (BUTTON_START | BUTTON_B)));
+    return ERR_SUCCESS;
 }
