@@ -24,6 +24,12 @@ target_link_libraries(clockwork PUBLIC zgdk zvb_gfx zvb_sound)
 # Images: GIF in, colors (.ztp) and tiles (.zts) out
 gif2zeal(clockwork FILES
     assets/robot.gif
+    assets/tower.gif
+)
+
+# Maps: drawn in Tiled, turned into tile numbers (.ztm)
+tiled2zeal(clockwork FILES
+    assets/room.tmx
 )
 
 # Writes bin/clockwork.bin
