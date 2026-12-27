@@ -34,6 +34,8 @@ gif2zeal(clockwork FILES
     assets/gears.gif
     assets/key.gif
     assets/gauge.gif
+    assets/beetle.gif
+    assets/spark.gif
 )
 
 # Maps: drawn in Tiled, turned into tile numbers (.ztm)
