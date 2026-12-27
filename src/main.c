@@ -18,8 +18,8 @@ state_t state;
 static gfx_sprite sprites[SPRITES];
 static uint8_t banner; /* frames left to show the name of the floor */
 
-static const char* const NAMES[FLOORS] = { "THE WORKSHOP",
-                                           "THE GEARWORKS" };
+static const char* const NAMES[FLOORS] = { "THE WORKSHOP", "THE GEARWORKS",
+                                           "THE BELFRY" };
 
 static zos_err_t init(void)
 {

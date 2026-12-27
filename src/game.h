@@ -23,7 +23,7 @@ extern camera_t camera;
 /* buttons down now, and buttons that just went down */
 extern uint16_t held, pressed;
 
-#define FLOORS 2
+#define FLOORS 3
 #define GEARS  6 /* to find on each floor */
 extern uint8_t floor_number, gears_found;
 
