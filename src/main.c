@@ -12,6 +12,7 @@ gfx_context screen;
 camera_t camera;
 uint16_t held, pressed;
 uint8_t gears_found;
+uint8_t spring;
 
 static gfx_sprite sprites[SPRITES];
 
@@ -83,6 +84,18 @@ static void draw(void)
     gfx_wait_end_vblank(&screen);
 }
 
+static void run_spring(void)
+{
+    static uint8_t timer;
+
+    if (++timer < SPRING_RATE)
+        return;
+
+    timer = 0;
+    if (spring)
+        spring--;
+}
+
 /* Put everything back to the start of the floor */
 static zos_err_t start_floor(void)
 {
@@ -98,6 +111,7 @@ static zos_err_t start_floor(void)
         return err;
 
     gears_found = 0;
+    spring      = SPRING_MAX;
     draw();
 
     /* forget keys let go while loading */
@@ -138,6 +152,7 @@ int main(void)
     if (err == ERR_SUCCESS) {
         do {
             read_input();
+            run_spring();
             player_update();
             actors_update();
             if (level_at_door())

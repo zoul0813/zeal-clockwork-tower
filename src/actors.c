@@ -28,7 +28,11 @@ zos_err_t actors_init(void)
 
     if (err != ERR_SUCCESS)
         return err;
-    return load_tiles(&screen, "gear.zts", GEAR_TILES);
+
+    err = load_tiles(&screen, "gear.zts", GEAR_TILES);
+    if (err != ERR_SUCCESS)
+        return err;
+    return load_tiles(&screen, "key.zts", KEY_TILES);
 }
 
 void actors_clear(void)

@@ -25,6 +25,13 @@ extern uint16_t held, pressed;
 #define GEARS 6 /* to find on each floor */
 extern uint8_t gears_found;
 
+/* The spring makes the robot go, and it is always running down */
+#define SPRING_MAX 240
+#define SPRING_LOW 60 /* the key starts to blink */
+/* frames for each step: a full spring runs for a minute */
+#define SPRING_RATE 15
+extern uint8_t spring;
+
 /* level.c */
 zos_err_t level_init(void);
 zos_err_t level_load(void);
@@ -50,7 +57,7 @@ void actors_draw(void);
 /* hud.c */
 #define TEXT_LINES  2
 #define TEXT_LENGTH 20
-#define HUD_SPRITES (4 + TEXT_LINES * TEXT_LENGTH)
+#define HUD_SPRITES (11 + TEXT_LINES * TEXT_LENGTH)
 zos_err_t hud_init(void);
 void hud_update(void);
 void text_show(uint8_t line, const char* words, uint8_t y);

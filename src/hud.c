@@ -4,12 +4,19 @@
 #include <zgdk/sprites.h>
 #include "game.h"
 
-/* sprites are placed 16 pixels right and down */
-#define HUD_X (262 + 16)
-#define HUD_Y (6 + 16)
+/* Sprites are placed 16 pixels right and down */
+#define HUD_Y   (6 + 16)
+#define KEY_X   (6 + 16)
+#define GAUGE_X (24 + 16)
+#define GEAR_X  (262 + 16)
+
+#define GAUGES 6 /* pieces of spring, with four coils in each */
+#define COILS  4
 
 static gfx_sprite* count; /* the digit that changes */
-static gfx_sprite* text;  /* TEXT_LINES rows of TEXT_LENGTH letters */
+static gfx_sprite* key;
+static gfx_sprite* gauge;
+static gfx_sprite* text; /* TEXT_LINES rows of TEXT_LENGTH letters */
 
 static gfx_sprite* place(uint16_t x, uint8_t tile)
 {
@@ -24,22 +31,44 @@ static gfx_sprite* place(uint16_t x, uint8_t tile)
 zos_err_t hud_init(void)
 {
     gfx_sprite blank = { 0 };
+    zos_err_t err;
     uint8_t i;
 
     text = sprites_register(blank);
 
     for (i = 1; i < TEXT_LINES * TEXT_LENGTH; i++) sprites_register(blank);
 
-    place(HUD_X, GEAR1);
-    count = place(HUD_X + 18, FONT_DIGITS);
-    place(HUD_X + 28, FONT_SLASH);
-    if (!place(HUD_X + 38, (uint8_t)(FONT_DIGITS + GEARS)))
+    key   = place(KEY_X, KEY1);
+    gauge = place(GAUGE_X, GAUGE_EMPTY);
+
+    for (i = 1; i < GAUGES; i++) place(GAUGE_X + i * 16, GAUGE_EMPTY);
+    place(GEAR_X, GEAR1);
+    count = place(GEAR_X + 18, FONT_DIGITS);
+    place(GEAR_X + 28, FONT_SLASH);
+    if (!place(GEAR_X + 38, (uint8_t)(FONT_DIGITS + GEARS)))
         return ERR_NO_MORE_MEMORY;
+
+    err = load_tiles(&screen, "gauge.zts", GAUGE_TILES);
+    if (err != ERR_SUCCESS)
+        return err;
     return load_tiles(&screen, "font.zts", FONT_TILES);
 }
 
 void hud_update(void)
 {
+    static uint8_t blink;
+    /* 10 steps of spring for each coil */
+    uint8_t coils = (spring + 9) / 10;
+    uint8_t i;
+
+    for (i = 0; i < GAUGES; i++) {
+        uint8_t lit    = coils > COILS ? COILS : coils;
+        gauge[i].tile  = GAUGE_EMPTY + lit;
+        coils         -= lit;
+    }
+
+    blink++;
+    key->y      = spring < SPRING_LOW && (blink & 16) ? 0 : HUD_Y;
     count->tile = FONT_DIGITS + gears_found;
 }
 
