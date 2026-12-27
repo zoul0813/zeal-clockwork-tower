@@ -22,6 +22,11 @@
 #define TILE_LADDER     41
 #define TILE_CRATE      32
 
+/* Shut and open doors sit side by side in tower.gif: 2 tiles wide, 3
+ * tall */
+#define TILE_DOOR_SHUT 28
+#define TILE_DOOR_OPEN 30
+
 /* Markers in the map. They only show in Tiled: here these tiles are
  * see-through. */
 #define MARK_START 122
