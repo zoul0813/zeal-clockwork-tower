@@ -83,7 +83,9 @@ void write_time(char* out, uint16_t seconds); /* as 00:00 */
 
 /* audio.c */
 typedef enum {
-    SONG_TOWER
+    SONG_TITLE,
+    SONG_TOWER,
+    SONG_DAWN
 } song_t;
 typedef enum {
     SFX_JUMP,
@@ -93,7 +95,8 @@ typedef enum {
     SFX_STOMP,
     SFX_DOOR,
     SFX_TICK,
-    SFX_STOP
+    SFX_STOP,
+    SFX_BELL
 } effect_t;
 void audio_init(void);
 void audio_play(song_t song);

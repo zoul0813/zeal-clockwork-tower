@@ -8,7 +8,7 @@
 #define PATTERNS 4
 #define SONG_MAX 900
 
-static const char* const SONGS[] = { "tower.zmt" };
+static const char* const SONGS[] = { "title.zmt", "tower.zmt", "dawn.zmt" };
 
 /* Each piece: the shape of the sound, where its pitch starts and ends, and
  * how many frames */
@@ -39,10 +39,14 @@ static const sfx_seg S_TICK[]  = { SFX_SEG(WAV_NOISE, 6000, 5000, 2),
 static const sfx_seg S_STOP[]  = { SFX_SEG(WAV_SAWTOOTH, 420, 60, 60),
                                    SFX_SEG(WAV_NOISE, 500, 200, 4),
                                    SFX_END };
-static const sfx_seg* const EFFECTS[] = { S_JUMP,  S_GEAR, S_KEY,  S_HURT,
-                                          S_STOMP, S_DOOR, S_TICK, S_STOP };
+static const sfx_seg S_BELL[]  = { SFX_SEG(WAV_NOISE, 3000, 1500, 1),
+                                   SFX_SEG(WAV_TRIANGLE, 392, 390, 44),
+                                   SFX_END };
+static const sfx_seg* const EFFECTS[] = { S_JUMP, S_GEAR,  S_KEY,
+                                          S_HURT, S_STOMP, S_DOOR,
+                                          S_TICK, S_STOP,  S_BELL };
 /* A louder moment cuts off a quieter one */
-static const uint8_t PRIORITY[] = { 1, 2, 2, 3, 2, 4, 0, 5 };
+static const uint8_t PRIORITY[] = { 1, 2, 2, 3, 2, 4, 0, 5, 5 };
 
 static pattern_t patterns[PATTERNS];
 static track_t track;

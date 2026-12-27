@@ -40,7 +40,12 @@ gif2zeal(clockwork FILES
     assets/spark.gif
     assets/steam.gif
     assets/lift.gif
+    assets/dawn.gif
 )
+
+# A whole-screen image: keep each different tile once, and make the map
+# that puts them back
+gif2zeal(clockwork FILES assets/title.gif UNIQUE TILEMAP)
 
 # Maps: drawn in Tiled, turned into tile numbers (.ztm)
 tiled2zeal(clockwork FILES
@@ -53,7 +58,9 @@ tiled2zeal(clockwork FILES
 )
 
 # Songs: ready to use, so they are only copied
+configure_file(assets/title.zmt assets/title.zmt COPYONLY)
 configure_file(assets/tower.zmt assets/tower.zmt COPYONLY)
+configure_file(assets/dawn.zmt assets/dawn.zmt COPYONLY)
 
 # Writes bin/clockwork.bin
 zos_add_outputs(clockwork)
