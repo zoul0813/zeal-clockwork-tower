@@ -36,12 +36,14 @@ gif2zeal(clockwork FILES
     assets/gauge.gif
     assets/beetle.gif
     assets/spark.gif
+    assets/steam.gif
 )
 
 # Maps: drawn in Tiled, turned into tile numbers (.ztm)
 tiled2zeal(clockwork FILES
     assets/floor1.tmx
     assets/back1.tmx
+    assets/vents.tmx
 )
 
 # Writes bin/clockwork.bin

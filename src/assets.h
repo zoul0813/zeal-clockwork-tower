@@ -10,6 +10,7 @@
 #define TOWER_TILES    0
 #define BACKDROP_TILES 64
 #define ROBOT_TILES    144
+#define STEAM_TILES    170
 #define GEAR_TILES     176
 #define KEY_TILES      180
 #define BEETLE_TILES   183
@@ -24,6 +25,7 @@
 #define TILE_GIRDER     22 /* left, middle and right */
 #define TILE_LADDER_TOP 25
 #define TILE_SPIKES     26
+#define TILE_VENT       27
 #define TILE_LADDER     41
 #define TILE_CRATE      32
 
@@ -68,6 +70,10 @@
 #define KEY1        180 /* and three of a key */
 #define KEY2        181
 #define KEY3        182
+#define STEAM1      170 /* two tiles tall */
+#define STEAM2      172
+#define PUFF1       174
+#define PUFF2       175
 #define BEETLE1     183
 #define BEETLE2     184
 #define BEETLE3     185
