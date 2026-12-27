@@ -21,6 +21,7 @@
 #define TILE_PLANK      19 /* left, middle and right */
 #define TILE_GIRDER     22 /* left, middle and right */
 #define TILE_LADDER_TOP 25
+#define TILE_SPIKES     26
 #define TILE_LADDER     41
 #define TILE_CRATE      32
 
