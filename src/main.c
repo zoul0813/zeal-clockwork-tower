@@ -58,6 +58,7 @@ static zos_err_t init(void)
         return err;
 
     audio_init();
+    best_load();
     return camera_init_view(&camera, MAP_SIZE * 16, MAP_SIZE * 16, 320,
                             240);
 }
@@ -174,11 +175,20 @@ static zos_err_t start_floor(void)
 static zos_err_t win(void)
 {
     char time[]    = "TIME 00:00";
+    char record[]  = "BEST 00:00";
     uint8_t frames = 250;
 
     write_time(time + 5, seconds);
     text_show(0, "YOU DID IT!", 90);
     text_show(1, time, 108);
+    if (seconds < best) {
+        best = seconds;
+        best_save();
+        text_show(2, "NEW BEST TIME", 126);
+    } else {
+        write_time(record + 5, best);
+        text_show(2, record, 126);
+    }
 
     while (frames--) {
         actors_update();

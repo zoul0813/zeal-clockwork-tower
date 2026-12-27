@@ -102,4 +102,10 @@ void audio_tick(void);
 void audio_stop(void);
 void audio_close(void);
 
+/* save.c */
+#define NO_TIME 0xFFFF
+extern uint16_t best; /* seconds */
+void best_load(void);
+void best_save(void);
+
 #endif
