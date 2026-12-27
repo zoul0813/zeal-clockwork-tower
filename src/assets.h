@@ -59,8 +59,11 @@
 #define GEAR4 179
 
 /* Letters: 0 to 9, A to Z, then a few signs */
-#define FONT_DIGITS 208
-#define FONT_SLASH  244
+#define FONT_DIGITS  208
+#define FONT_LETTERS 218
+#define FONT_SLASH   244
+#define FONT_COLON   245
+#define FONT_BANG    246
 
 /* Read a whole file into memory */
 zos_err_t load_file(const char* name, void* buffer, uint16_t size);

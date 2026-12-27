@@ -119,6 +119,22 @@ void level_open_door(void)
     door_open = 1;
 }
 
+/* 1 when the robot stands in the open door */
+uint8_t level_at_door(void)
+{
+    int16_t across = body_px(&body) + (body.w >> 1) -
+                     ((int16_t)door_column + 1) * 16;
+    int16_t below  = body_py(&body) + body.h - (door_row + 3) * 16;
+
+    if (!door_open)
+        return 0;
+    if (across <= -8 || across >= 8)
+        return 0;
+    if (below <= -24 || below > 0)
+        return 0;
+    return 1;
+}
+
 /* The gears turn without drawing a single tile: only their colors change */
 void level_turn_gears(void)
 {

@@ -29,6 +29,7 @@ extern uint8_t gears_found;
 zos_err_t level_init(void);
 zos_err_t level_load(void);
 void level_open_door(void);
+uint8_t level_at_door(void);
 void level_turn_gears(void); /* while the screen is not being drawn */
 
 /* player.c */
@@ -47,8 +48,12 @@ void actors_update(void);
 void actors_draw(void);
 
 /* hud.c */
-#define HUD_SPRITES 4
+#define TEXT_LINES  2
+#define TEXT_LENGTH 20
+#define HUD_SPRITES (4 + TEXT_LINES * TEXT_LENGTH)
 zos_err_t hud_init(void);
 void hud_update(void);
+void text_show(uint8_t line, const char* words, uint8_t y);
+void text_hide(void);
 
 #endif

@@ -1,5 +1,6 @@
 /* What stays still on the screen. Both layers scroll, so it is made of
  * sprites. */
+#include <string.h>
 #include <zgdk/sprites.h>
 #include "game.h"
 
@@ -8,6 +9,7 @@
 #define HUD_Y (6 + 16)
 
 static gfx_sprite* count; /* the digit that changes */
+static gfx_sprite* text;  /* TEXT_LINES rows of TEXT_LENGTH letters */
 
 static gfx_sprite* place(uint16_t x, uint8_t tile)
 {
@@ -21,6 +23,13 @@ static gfx_sprite* place(uint16_t x, uint8_t tile)
 
 zos_err_t hud_init(void)
 {
+    gfx_sprite blank = { 0 };
+    uint8_t i;
+
+    text = sprites_register(blank);
+
+    for (i = 1; i < TEXT_LINES * TEXT_LENGTH; i++) sprites_register(blank);
+
     place(HUD_X, GEAR1);
     count = place(HUD_X + 18, FONT_DIGITS);
     place(HUD_X + 28, FONT_SLASH);
@@ -32,4 +41,43 @@ zos_err_t hud_init(void)
 void hud_update(void)
 {
     count->tile = FONT_DIGITS + gears_found;
+}
+
+static uint8_t letter(char c)
+{
+    if (c >= '0' && c <= '9')
+        return FONT_DIGITS + (c - '0');
+    if (c >= 'A' && c <= 'Z')
+        return FONT_LETTERS + (c - 'A');
+    if (c == ':')
+        return FONT_COLON;
+    return FONT_BANG;
+}
+
+/* Capital letters and digits, in the middle of the screen. A sprite at y 0
+ * is out of sight. */
+void text_show(uint8_t line, const char* words, uint8_t y)
+{
+    gfx_sprite* sprite = text + line * TEXT_LENGTH;
+    uint8_t length     = strlen(words);
+    /* letters are 10 pixels apart */
+    uint16_t x = 160 + 16 - length * 5;
+    uint8_t i;
+
+    for (i = 0; i < TEXT_LENGTH; i++, sprite++, x += 10) {
+        sprite->y = 0;
+        if (i >= length || words[i] == ' ')
+            continue;
+
+        sprite->x    = x;
+        sprite->y    = y + 16;
+        sprite->tile = letter(words[i]);
+    }
+}
+
+void text_hide(void)
+{
+    uint8_t i;
+
+    for (i = 0; i < TEXT_LINES * TEXT_LENGTH; i++) text[i].y = 0;
 }

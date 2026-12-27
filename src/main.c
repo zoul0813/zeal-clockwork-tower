@@ -89,6 +89,7 @@ static zos_err_t start_floor(void)
     zos_err_t err;
 
     gfx_enable_screen(0);
+    text_hide();
     actors_clear();
 
     /* the map says where everyone starts */
@@ -103,6 +104,18 @@ static zos_err_t start_floor(void)
     input_flush();
     gfx_enable_screen(1);
     return ERR_SUCCESS;
+}
+
+/* Let the machinery turn for a moment, then start again */
+static zos_err_t win(void)
+{
+    uint8_t frames = 150;
+
+    text_show(0, "THE DOOR IS OPEN!", 90);
+    text_show(1, "YOU DID IT", 108);
+
+    while (frames--) draw();
+    return start_floor();
 }
 
 /* Give the screen back to Zeal 8-bit OS */
@@ -127,8 +140,10 @@ int main(void)
             read_input();
             player_update();
             actors_update();
+            if (level_at_door())
+                err = win();
             draw();
-        } while (!(held & BUTTON_SELECT));
+        } while (err == ERR_SUCCESS && !(held & BUTTON_SELECT));
     }
 
     leave();
