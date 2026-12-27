@@ -57,9 +57,30 @@ static const anim_def flashing = { FLASHING, 3, 5, 0 };
 
 static entity_pool_t actors;
 static actor_t storage[ACTORS];
-static uint8_t clock; /* frames, for everything that moves in step */
+static uint8_t clock;       /* frames, for everything that moves in step */
+static uint8_t column, row; /* the tile that the robot is in */
 /* a lift has already moved the robot in this frame */
 static uint8_t carried;
+
+/* A position counts sixteenths of a pixel and a tile is 16 pixels wide, so
+ * the high byte of a position is its tile. Comparing two bytes is much
+ * cheaper than comparing boxes. */
+#define TILE_OF(position) ((uint8_t)((uint16_t)(position) >> 8))
+
+static uint8_t is_near(const body_t* b)
+{
+    /* 2 tiles left to 2 right */
+    if ((uint8_t)(TILE_OF(b->x) - column + 2) > 4)
+        return 0;
+
+    /* 2 up to 3 down */
+    return (uint8_t)(TILE_OF(b->y) - row + 2) < 6;
+}
+
+static uint8_t touches(const body_t* b)
+{
+    return is_near(b) && body_overlap(b, &body);
+}
 
 zos_err_t actors_init(void)
 {
@@ -199,7 +220,7 @@ static void update_beetle(actor_t* a)
         b->vx = -b->vx;
     LOOK(a).flip = b->vx > 0 ? SPRITE_FLIP_X : SPRITE_NONE;
 
-    if (!body_overlap(b, &body))
+    if (!touches(b))
         return;
 
     /* falling, and still above it */
@@ -227,7 +248,7 @@ static uint8_t is_on(const body_t* lift)
 static void update_lift(actor_t* a)
 {
     body_t* b      = &BODY(a);
-    uint8_t riding = is_on(b);
+    uint8_t riding = is_near(b) && is_on(b);
 
     if (a->timer < LIFT_FRAMES) {
         b->x += b->vx;
@@ -276,7 +297,7 @@ static void update_steam(actor_t* a)
         return;
 
     LOOK(a).sprite->tile = anim_tick(&ANIM(a));
-    if (a->timer >= STEAM_BLOW && body_overlap(&BODY(a), &body))
+    if (a->timer >= STEAM_BLOW && touches(&BODY(a)))
         player_hurt(body_px(&BODY(a)) + 4);
 }
 
@@ -287,6 +308,8 @@ void actors_update(void)
 
     carried = 0;
     clock++;
+    column = TILE_OF(body.x);
+    row    = TILE_OF(body.y);
 
     /* every gear shows the same tile */
     gear_tile = TURNING[(clock >> 3) & 3];
@@ -296,12 +319,12 @@ void actors_update(void)
         switch (LOOK(a).type) {
             case GEAR:
                 LOOK(a).sprite->tile = gear_tile;
-                if (body_overlap(&BODY(a), &body))
+                if (touches(&BODY(a)))
                     collect(a);
                 break;
             case KEY:
                 LOOK(a).sprite->tile = key_tile;
-                if (body_overlap(&BODY(a), &body))
+                if (touches(&BODY(a)))
                     collect(a);
                 break;
             case BEETLE: update_beetle(a); break;
