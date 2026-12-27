@@ -74,6 +74,15 @@ static void climb(int8_t direction)
         int16_t center = body_px(&body) + BODY_W / 2;
         body.x         = PHYSICS_FP((center & ~15) + 8 - BODY_W / 2);
     }
+
+    /* over the top: stand on the last rung */
+    if (body.vy < 0 && !(tileflags_at(body_px(&body) + BODY_W / 2,
+                                      body_py(&body) + BODY_H - 2) &
+                         TF_LADDER)) {
+        body.y     = PHYSICS_FP(((body_py(&body) + BODY_H) & ~15) - BODY_H);
+        body.vy    = 0;
+        body.state = BODY_ON_GROUND;
+    }
 }
 
 static void move(void)
