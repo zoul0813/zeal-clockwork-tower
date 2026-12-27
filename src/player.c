@@ -159,6 +159,17 @@ void player_bounce(void)
     body.vy = held & BUTTON_B ? feel.jump_vel : -56;
 }
 
+/* Stand on a lift */
+void player_ride(const body_t* lift)
+{
+    if (platformer_is_climbing(&body))
+        return;
+
+    body.y      = lift->y - PHYSICS_FP(BODY_H);
+    body.vy     = 0;
+    body.state |= BODY_ON_GROUND;
+}
+
 /* Look at the tile just above the robot's feet */
 static void check_spikes(void)
 {

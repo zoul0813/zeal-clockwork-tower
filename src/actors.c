@@ -56,6 +56,8 @@ static const anim_def flashing = { FLASHING, 3, 5, 0 };
 
 static entity_pool_t actors;
 static actor_t storage[ACTORS];
+/* a lift has already moved the robot in this frame */
+static uint8_t carried;
 
 zos_err_t actors_init(void)
 {
@@ -201,15 +203,36 @@ static void update_beetle(actor_t* a)
     }
 }
 
+/* Feet a few pixels from the top of the lift, and not on the way up? */
+static uint8_t is_on(const body_t* lift)
+{
+    int16_t gap = lift->y - body.y - PHYSICS_FP(body.h);
+
+    if (body.vy < 0 || gap > PHYSICS_FP(1) || gap < -PHYSICS_FP(8))
+        return 0;
+    if (body.x + PHYSICS_FP(body.w) <= lift->x ||
+        body.x >= lift->x + PHYSICS_FP(16))
+        return 0;
+    return 1;
+}
+
 static void update_lift(actor_t* a)
 {
-    body_t* b = &BODY(a);
+    body_t* b      = &BODY(a);
+    uint8_t riding = is_on(b);
 
     if (a->timer < LIFT_FRAMES) {
         b->x += b->vx;
         b->y += b->vy;
+        if (riding && !carried) {
+            /* standing on two at once is still one push */
+            carried  = 1;
+            body.x  += b->vx;
+        }
     }
 
+    if (riding)
+        player_ride(b);
     if (++a->timer == LIFT_FRAMES + LIFT_REST) {
         a->timer = 0;
         b->vx    = -b->vx;
@@ -247,6 +270,8 @@ static void update_steam(actor_t* a)
 void actors_update(void)
 {
     actor_t* a;
+
+    carried = 0;
 
     ENTITY_POOL_FOR_EACH(&actors, a, entity.physics.visual.type) {
         LOOK(a).sprite->tile = anim_tick(&ANIM(a));
