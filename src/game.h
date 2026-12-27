@@ -23,7 +23,8 @@ extern camera_t camera;
 /* buttons down now, and buttons that just went down */
 extern uint16_t held, pressed;
 
-#define GEARS 6 /* to find on each floor */
+#define FLOORS 2
+#define GEARS  6 /* to find on each floor */
 extern uint8_t gears_found;
 
 /* The spring makes the robot go, and it is always running down */

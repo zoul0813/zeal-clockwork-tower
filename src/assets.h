@@ -14,6 +14,7 @@
 #define GEAR_TILES     176
 #define KEY_TILES      180
 #define BEETLE_TILES   183
+#define LIFT_TILES     186
 #define SPARK_TILES    187
 #define GAUGE_TILES    192
 #define FONT_TILES     208
@@ -40,6 +41,8 @@
 #define MARK_GEAR   123
 #define MARK_KEY    124
 #define MARK_BEETLE 125
+#define MARK_LIFT_H 126 /* a lift that goes across */
+#define MARK_LIFT_V 127 /* a lift that goes up */
 #define MARK_LAST   127
 
 /* The background gears are painted with the last 64 colors. gears.gif has
@@ -77,6 +80,7 @@
 #define BEETLE1     183
 #define BEETLE2     184
 #define BEETLE3     185
+#define LIFT1       186
 #define SPARK1      187
 #define SPARK2      188
 #define SPARK3      189
