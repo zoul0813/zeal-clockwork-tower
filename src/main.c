@@ -16,6 +16,10 @@ uint8_t spring;
 state_t state;
 
 static gfx_sprite sprites[SPRITES];
+static uint8_t banner; /* frames left to show the name of the floor */
+
+static const char* const NAMES[FLOORS] = { "THE WORKSHOP",
+                                           "THE GEARWORKS" };
 
 static zos_err_t init(void)
 {
@@ -109,6 +113,7 @@ static void run_spring(void)
 /* Put everything back to the start of the floor */
 static zos_err_t start_floor(void)
 {
+    char title[] = "FLOOR 1";
     zos_err_t err;
 
     gfx_enable_screen(0);
@@ -123,6 +128,10 @@ static zos_err_t start_floor(void)
     gears_found = 0;
     spring      = SPRING_MAX;
     state       = PLAYING;
+    title[6]    = '1' + floor_number;
+    text_show(0, title, 90);
+    text_show(1, NAMES[floor_number], 108);
+    banner = 120;
 
     /* go straight to the robot */
     camera.max_step = 0;
@@ -145,6 +154,7 @@ static zos_err_t end_floor(void)
 {
     uint8_t frames = 150;
 
+    text_hide();
     if (state == WOUND_DOWN) {
         text_show(0, "WOUND DOWN", 90);
         text_show(1, "TRY THIS FLOOR AGAIN", 108);
@@ -197,6 +207,8 @@ int main(void)
                 state = WOUND_DOWN;
             else if (level_at_door())
                 state = CLIMBED;
+            if (banner && --banner == 0)
+                text_hide();
             draw();
             if (state != PLAYING)
                 err = end_floor();
