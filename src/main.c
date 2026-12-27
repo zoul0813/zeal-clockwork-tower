@@ -39,7 +39,7 @@ static zos_err_t init(void)
     robot       = sprites_register(sprites[0]);
     robot->x    = 168;
     robot->y    = 120;
-    robot->tile = ROBOT_TILES;
+    robot->tile = ROBOT_STAND;
 
     /* two tiles tall */
     robot->options = SPRITE_OPTION_32PX;
@@ -49,10 +49,16 @@ static zos_err_t init(void)
 
 static void move(void)
 {
-    if (buttons & BUTTON_LEFT)
-        robot->x -= SPEED;
-    if (buttons & BUTTON_RIGHT)
-        robot->x += SPEED;
+    if (buttons & BUTTON_LEFT) {
+        robot->x     -= SPEED;
+        robot->flags  = SPRITE_FLIP_X;
+    }
+
+    if (buttons & BUTTON_RIGHT) {
+        robot->x     += SPEED;
+        robot->flags  = SPRITE_NONE;
+    }
+
     if (buttons & BUTTON_UP)
         robot->y -= SPEED;
     if (buttons & BUTTON_DOWN)
