@@ -44,18 +44,20 @@ static const anim_def turning    = { TURNING, 4, 6, ANIM_LOOP };
 static const uint8_t SCUTTLING[] = { BEETLE1, BEETLE2, BEETLE3 };
 static const anim_def shining    = { SHINING, 4, 8, ANIM_LOOP };
 static const uint8_t FLASHING[]  = { SPARK1, SPARK2, SPARK3 };
-static const anim_def scuttling  = { SCUTTLING, 3, 8, ANIM_LOOP };
-static const uint8_t LIFTING[]   = { LIFT1 };
-static const anim_def lifting    = { LIFTING, 1, 1, ANIM_LOOP };
-static const uint8_t BLOWING[]   = { STEAM1, STEAM2 };
-static const uint8_t PUFFING[]   = { PUFF1, PUFF2 };
-static const anim_def blowing    = { BLOWING, 2, 4, ANIM_LOOP };
-static const anim_def puffing    = { PUFFING, 2, 6, ANIM_LOOP };
+/* ticked every 8 frames */
+static const anim_def scuttling = { SCUTTLING, 3, 1, ANIM_LOOP };
+static const uint8_t LIFTING[]  = { LIFT1 };
+static const anim_def lifting   = { LIFTING, 1, 1, ANIM_LOOP };
+static const uint8_t BLOWING[]  = { STEAM1, STEAM2 };
+static const uint8_t PUFFING[]  = { PUFF1, PUFF2 };
+static const anim_def blowing   = { BLOWING, 2, 4, ANIM_LOOP };
+static const anim_def puffing   = { PUFFING, 2, 6, ANIM_LOOP };
 /* once, then it is done */
 static const anim_def flashing = { FLASHING, 3, 5, 0 };
 
 static entity_pool_t actors;
 static actor_t storage[ACTORS];
+static uint8_t clock; /* frames, for everything that moves in step */
 /* a lift has already moved the robot in this frame */
 static uint8_t carried;
 
@@ -187,6 +189,8 @@ static void update_beetle(actor_t* a)
     body_t* b = &BODY(a);
     int16_t ahead, feet;
 
+    if (!(clock & 7))
+        LOOK(a).sprite->tile = anim_tick(&ANIM(a));
     b->x  += b->vx;
     ahead  = body_px(b) + (b->vx < 0 ? -1 : b->w);
     feet   = body_py(b) + b->h;
@@ -267,6 +271,11 @@ static void update_steam(actor_t* a)
             break;
     }
 
+    /* nothing to see */
+    if (a->timer < STEAM_WARN)
+        return;
+
+    LOOK(a).sprite->tile = anim_tick(&ANIM(a));
     if (a->timer >= STEAM_BLOW && body_overlap(&BODY(a), &body))
         player_hurt(body_px(&BODY(a)) + 4);
 }
@@ -274,15 +283,24 @@ static void update_steam(actor_t* a)
 void actors_update(void)
 {
     actor_t* a;
+    uint8_t gear_tile, key_tile;
 
     carried = 0;
+    clock++;
+
+    /* every gear shows the same tile */
+    gear_tile = TURNING[(clock >> 3) & 3];
+    key_tile  = SHINING[(clock >> 3) & 3];
 
     ENTITY_POOL_FOR_EACH(&actors, a, entity.physics.visual.type) {
-        LOOK(a).sprite->tile = anim_tick(&ANIM(a));
-
         switch (LOOK(a).type) {
             case GEAR:
+                LOOK(a).sprite->tile = gear_tile;
+                if (body_overlap(&BODY(a), &body))
+                    collect(a);
+                break;
             case KEY:
+                LOOK(a).sprite->tile = key_tile;
                 if (body_overlap(&BODY(a), &body))
                     collect(a);
                 break;
@@ -290,6 +308,7 @@ void actors_update(void)
             case LIFT: update_lift(a); break;
             case STEAM: update_steam(a); break;
             case SPARK:
+                LOOK(a).sprite->tile = anim_tick(&ANIM(a));
                 if (ANIM(a).done)
                     entity_pool_free(&actors, a);
                 break;
