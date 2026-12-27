@@ -64,7 +64,7 @@ zos_err_t player_init(void)
 
     /* two tiles tall */
     robot->options = SPRITE_OPTION_32PX;
-    return load_tiles(&screen, "robot.zts", ROBOT_TILES);
+    return ERR_SUCCESS;
 }
 
 /* x and y are the corner of the sprite */

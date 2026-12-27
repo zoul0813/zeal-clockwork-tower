@@ -84,32 +84,7 @@ static uint8_t touches(const body_t* b)
 
 zos_err_t actors_init(void)
 {
-    zos_err_t err = sprite_entities_init(&actors, storage, ACTORS,
-                                         sizeof(actor_t));
-
-    if (err != ERR_SUCCESS)
-        return err;
-
-    err = load_tiles(&screen, "gear.zts", GEAR_TILES);
-    if (err != ERR_SUCCESS)
-        return err;
-
-    err = load_tiles(&screen, "key.zts", KEY_TILES);
-    if (err != ERR_SUCCESS)
-        return err;
-
-    err = load_tiles(&screen, "beetle.zts", BEETLE_TILES);
-    if (err != ERR_SUCCESS)
-        return err;
-
-    err = load_tiles(&screen, "spark.zts", SPARK_TILES);
-    if (err != ERR_SUCCESS)
-        return err;
-
-    err = load_tiles(&screen, "steam.zts", STEAM_TILES);
-    if (err != ERR_SUCCESS)
-        return err;
-    return load_tiles(&screen, "lift.zts", LIFT_TILES);
+    return sprite_entities_init(&actors, storage, ACTORS, sizeof(actor_t));
 }
 
 void actors_clear(void)

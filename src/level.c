@@ -71,15 +71,6 @@ static void place_markers(void)
 /* Once, when the game starts */
 zos_err_t level_init(void)
 {
-    zos_err_t err = load_tiles(&screen, "tower.zts", TOWER_TILES);
-
-    if (err != ERR_SUCCESS)
-        return err;
-
-    err = load_tiles(&screen, "backdrop.zts", BACKDROP_TILES);
-    if (err != ERR_SUCCESS)
-        return err;
-
     tileflags_register(TILE_FLAGS);
     return load_file("gears.ztp", gear_colors, sizeof(gear_colors));
 }

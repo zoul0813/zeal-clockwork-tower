@@ -22,6 +22,31 @@ static uint8_t banner;   /* frames left to show the name of the floor */
 static const char* const NAMES[FLOORS] = { "THE WORKSHOP", "THE GEARWORKS",
                                            "THE BELFRY" };
 
+/* Every image in the tower, and the tile where each one starts */
+static const struct {
+    const char* file;
+    uint8_t first_tile;
+} IMAGES[] = {
+    { "tower.zts", TOWER_TILES },   { "backdrop.zts", BACKDROP_TILES },
+    { "robot.zts", ROBOT_TILES },   { "steam.zts", STEAM_TILES },
+    { "gear.zts", GEAR_TILES },     { "key.zts", KEY_TILES },
+    { "beetle.zts", BEETLE_TILES }, { "lift.zts", LIFT_TILES },
+    { "spark.zts", SPARK_TILES },   { "gauge.zts", GAUGE_TILES },
+    { "font.zts", FONT_TILES },
+};
+#define IMAGE_COUNT (sizeof(IMAGES) / sizeof(IMAGES[0]))
+
+static zos_err_t load_images(void)
+{
+    uint8_t i;
+    zos_err_t err = load_palette(&screen, "robot.ztp");
+
+    for (i = 0; err == ERR_SUCCESS && i < IMAGE_COUNT; i++)
+        err = load_tiles(&screen, IMAGES[i].file, IMAGES[i].first_tile);
+
+    return err;
+}
+
 static zos_err_t init(void)
 {
     zos_err_t err = input_init(1);
@@ -36,7 +61,7 @@ static zos_err_t init(void)
 
     sprites_clear(&screen);
     sprites_register_arena(sprites, SPRITES);
-    err = load_palette(&screen, "robot.ztp");
+    err = load_images();
     if (err != ERR_SUCCESS)
         return err;
 

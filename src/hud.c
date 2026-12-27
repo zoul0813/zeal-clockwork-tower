@@ -31,7 +31,6 @@ static gfx_sprite* place(uint16_t x, uint8_t tile)
 zos_err_t hud_init(void)
 {
     gfx_sprite blank = { 0 };
-    zos_err_t err;
     uint8_t i;
 
     text = sprites_register(blank);
@@ -47,11 +46,7 @@ zos_err_t hud_init(void)
     place(GEAR_X + 28, FONT_SLASH);
     if (!place(GEAR_X + 38, (uint8_t)(FONT_DIGITS + GEARS)))
         return ERR_NO_MORE_MEMORY;
-
-    err = load_tiles(&screen, "gauge.zts", GAUGE_TILES);
-    if (err != ERR_SUCCESS)
-        return err;
-    return load_tiles(&screen, "font.zts", FONT_TILES);
+    return ERR_SUCCESS;
 }
 
 void hud_update(void)
