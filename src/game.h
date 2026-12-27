@@ -27,6 +27,7 @@ extern uint8_t gears_found;
 
 /* level.c */
 zos_err_t level_load(void);
+void level_open_door(void);
 
 /* player.c */
 zos_err_t player_init(void);

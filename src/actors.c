@@ -65,7 +65,8 @@ void actors_update(void)
         LOOK(a).sprite->tile = anim_tick(&a->anim);
         if (body_overlap(&BODY(a), &body)) {
             entity_pool_free(&actors, a);
-            gears_found++;
+            if (++gears_found == GEARS)
+                level_open_door();
         }
     }
 }

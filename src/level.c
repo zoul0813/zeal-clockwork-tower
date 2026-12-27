@@ -24,6 +24,7 @@ TILEFLAGS_DEFINE_CACHE(MAP_SIZE);
 
 static uint8_t map[MAP_SIZE * MAP_SIZE];
 static Tilemap tilemap;
+static uint8_t door_column, door_row;
 
 static zos_err_t load_map(const char* name, uint8_t width, uint8_t height,
                           uint8_t layer)
@@ -42,7 +43,7 @@ static zos_err_t load_map(const char* name, uint8_t width, uint8_t height,
     return tilemap_load(&screen, &tilemap, map, width, height, layer, 0, 0);
 }
 
-/* Look through the map for markers */
+/* Look through the map for markers and the door */
 static void place_markers(void)
 {
     const uint8_t* tile = map;
@@ -50,6 +51,11 @@ static void place_markers(void)
 
     for (row = 0; row < MAP_SIZE; row++) {
         for (column = 0; column < MAP_SIZE; column++, tile++) {
+            if (*tile == TILE_DOOR_SHUT) {
+                door_column = column;
+                door_row    = row;
+            }
+
             if (*tile == MARK_START)
                 player_spawn(column * 16, row * 16);
             else if (*tile > MARK_START && *tile <= MARK_LAST)
@@ -84,4 +90,19 @@ zos_err_t level_load(void)
     tileflags_register(TILE_FLAGS);
     tileflags_refresh();
     return ERR_SUCCESS;
+}
+
+/* Draw the open door over the shut one */
+void level_open_door(void)
+{
+    uint8_t tiles[2];
+    uint8_t row;
+
+    for (row = 0; row < 3; row++) {
+        /* tower.gif has 16 tiles in a row */
+        tiles[0] = TILE_DOOR_OPEN + row * 16;
+        tiles[1] = tiles[0] + 1;
+        gfx_tilemap_load(&screen, tiles, 2, FRONT_LAYER, door_column,
+                         door_row + row);
+    }
 }
