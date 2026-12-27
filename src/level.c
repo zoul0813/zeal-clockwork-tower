@@ -16,7 +16,7 @@ static const uint8_t TILE_FLAGS[256] = {
     [TILE_PLANK] = PLANK, PLANK, PLANK,
     [TILE_GIRDER] = PLANK, PLANK, PLANK,
     [TILE_LADDER_TOP] = LADDER | PLANK, [TILE_LADDER] = LADDER,
-    [TILE_CRATE] = SOLID,
+    [TILE_CRATE] = SOLID, [TILE_VENT] = SOLID,
     [TILE_SPIKES] = HAZARD,
 };
 /* clang-format on */
@@ -92,7 +92,7 @@ zos_err_t level_load(void)
     if (err != ERR_SUCCESS)
         return err;
 
-    err = load_map("floor1.ztm", MAP_SIZE, MAP_SIZE, FRONT_LAYER);
+    err = load_map("vents.ztm", MAP_SIZE, MAP_SIZE, FRONT_LAYER);
     if (err != ERR_SUCCESS)
         return err;
 
