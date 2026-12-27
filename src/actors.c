@@ -19,6 +19,7 @@ enum {
     GEAR,
     KEY,
     BEETLE,
+    LIFT,
     STEAM,
     SPARK
 };
@@ -26,6 +27,11 @@ enum {
 #define GEAR_WINDS   24 /* how much spring each one gives back */
 #define KEY_WINDS    96
 #define BEETLE_SPEED 8 /* half a pixel each frame */
+
+/* A lift goes six tiles one way, rests, then comes back */
+#define LIFT_SPEED  8
+#define LIFT_FRAMES 192
+#define LIFT_REST   45
 
 /* A vent's timer counts from 0 to STEAM_CYCLE, over and over */
 #define STEAM_WARN  110
@@ -39,6 +45,8 @@ static const uint8_t SCUTTLING[] = { BEETLE1, BEETLE2, BEETLE3 };
 static const anim_def shining    = { SHINING, 4, 8, ANIM_LOOP };
 static const uint8_t FLASHING[]  = { SPARK1, SPARK2, SPARK3 };
 static const anim_def scuttling  = { SCUTTLING, 3, 8, ANIM_LOOP };
+static const uint8_t LIFTING[]   = { LIFT1 };
+static const anim_def lifting    = { LIFTING, 1, 1, ANIM_LOOP };
 static const uint8_t BLOWING[]   = { STEAM1, STEAM2 };
 static const uint8_t PUFFING[]   = { PUFF1, PUFF2 };
 static const anim_def blowing    = { BLOWING, 2, 4, ANIM_LOOP };
@@ -72,7 +80,11 @@ zos_err_t actors_init(void)
     err = load_tiles(&screen, "spark.zts", SPARK_TILES);
     if (err != ERR_SUCCESS)
         return err;
-    return load_tiles(&screen, "steam.zts", STEAM_TILES);
+
+    err = load_tiles(&screen, "steam.zts", STEAM_TILES);
+    if (err != ERR_SUCCESS)
+        return err;
+    return load_tiles(&screen, "lift.zts", LIFT_TILES);
 }
 
 void actors_clear(void)
@@ -110,6 +122,16 @@ void actor_place(uint8_t marker, int16_t x, int16_t y)
             a = spawn(BEETLE, x, y, 1, 5, 11, &scuttling);
             if (a)
                 BODY(a).vx = -BEETLE_SPEED;
+            break;
+        case MARK_LIFT_H:
+            a = spawn(LIFT, x, y, 0, 0, 8, &lifting);
+            if (a)
+                BODY(a).vx = LIFT_SPEED;
+            break;
+        case MARK_LIFT_V:
+            a = spawn(LIFT, x, y, 0, 0, 8, &lifting);
+            if (a)
+                BODY(a).vy = -LIFT_SPEED;
             break;
 
         /* the steam stands on top of its vent */
@@ -179,6 +201,22 @@ static void update_beetle(actor_t* a)
     }
 }
 
+static void update_lift(actor_t* a)
+{
+    body_t* b = &BODY(a);
+
+    if (a->timer < LIFT_FRAMES) {
+        b->x += b->vx;
+        b->y += b->vy;
+    }
+
+    if (++a->timer == LIFT_FRAMES + LIFT_REST) {
+        a->timer = 0;
+        b->vx    = -b->vx;
+        b->vy    = -b->vy;
+    }
+}
+
 /* Quiet, then a puff as a warning, then a column of steam */
 static void update_steam(actor_t* a)
 {
@@ -220,6 +258,7 @@ void actors_update(void)
                     collect(a);
                 break;
             case BEETLE: update_beetle(a); break;
+            case LIFT: update_lift(a); break;
             case STEAM: update_steam(a); break;
             case SPARK:
                 if (ANIM(a).done)
