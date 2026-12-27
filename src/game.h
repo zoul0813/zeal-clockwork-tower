@@ -9,6 +9,8 @@
 #define BACK_LAYER  0
 #define FRONT_LAYER 1
 
+#define MAP_SIZE 40 /* tiles, both ways */
+
 /* main.c */
 extern gfx_context screen;
 /* buttons down now, and buttons that just went down */

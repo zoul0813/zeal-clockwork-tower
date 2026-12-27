@@ -50,7 +50,8 @@ zos_err_t player_init(void)
     if (!robot)
         return ERR_NO_MORE_MEMORY;
 
-    platformer_init(&body, &control, 155, 50, BODY_W, BODY_H);
+    platformer_init(&body, &control, 3 * 16, 37 * 16 - BODY_H, BODY_W,
+                    BODY_H);
 
     /* two tiles tall */
     robot->options = SPRITE_OPTION_32PX;

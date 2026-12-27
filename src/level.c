@@ -1,10 +1,8 @@
-/* The room around the robot */
+/* The floor of the tower that the robot is on */
 #include <zgdk/tilemap.h>
 #include <zgdk/tilemap/flags.h>
 #include "game.h"
 
-#define ROOM_W 20 /* tiles */
-#define ROOM_H 15
 
 #define SOLID TF_SOLID
 #define PLANK TF_ONEWAY /* stand on it, or jump up through it */
@@ -21,23 +19,23 @@ static const uint8_t TILE_FLAGS[256] = {
     [TILE_CRATE] = SOLID,
 };
 /* clang-format on */
-TILEFLAGS_DEFINE_CACHE(ROOM_H);
+TILEFLAGS_DEFINE_CACHE(MAP_SIZE);
 
-static uint8_t map[ROOM_W * ROOM_H];
+static uint8_t map[MAP_SIZE * MAP_SIZE];
 static Tilemap tilemap;
 
 /* Bricks behind everything, in four kinds so the wall does not look
  * stamped */
 static void draw_wall(void)
 {
-    uint8_t row[ROOM_W];
+    uint8_t row[MAP_SIZE];
     uint8_t x, y;
 
-    for (y = 0; y < ROOM_H; y++) {
-        for (x = 0; x < ROOM_W; x++)
+    for (y = 0; y < MAP_SIZE; y++) {
+        for (x = 0; x < MAP_SIZE; x++)
             row[x] = TILE_WALL + ((x * 5 + y * 3 + x * y) & 3);
 
-        gfx_tilemap_load(&screen, row, ROOM_W, BACK_LAYER, 0, y);
+        gfx_tilemap_load(&screen, row, MAP_SIZE, BACK_LAYER, 0, y);
     }
 }
 
@@ -50,7 +48,7 @@ zos_err_t level_load(void)
         return err;
 
     draw_wall();
-    err = load_file("room.ztm", map, sizeof(map));
+    err = load_file("floor1.ztm", map, sizeof(map));
     if (err != ERR_SUCCESS)
         return err;
 
@@ -59,8 +57,8 @@ zos_err_t level_load(void)
         if (map[i] == 255)
             map[i] = 0;
 
-    err = tilemap_load(&screen, &tilemap, map, ROOM_W, ROOM_H, FRONT_LAYER,
-                       0, 0);
+    err = tilemap_load(&screen, &tilemap, map, MAP_SIZE, MAP_SIZE,
+                       FRONT_LAYER, 0, 0);
     if (err != ERR_SUCCESS)
         return err;
 
