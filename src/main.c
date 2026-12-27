@@ -46,17 +46,11 @@ static zos_err_t init(void)
     if (err != ERR_SUCCESS)
         return err;
 
-    /* the map says where everyone starts */
-    err = level_load();
+    err = level_init();
     if (err != ERR_SUCCESS)
         return err;
-
-    err = camera_init_view(&camera, MAP_SIZE * 16, MAP_SIZE * 16, 320, 240);
-    if (err != ERR_SUCCESS)
-        return err;
-
-    gfx_enable_screen(1);
-    return ERR_SUCCESS;
+    return camera_init_view(&camera, MAP_SIZE * 16, MAP_SIZE * 16, 320,
+                            240);
 }
 
 static void read_input(void)
@@ -89,6 +83,28 @@ static void draw(void)
     gfx_wait_end_vblank(&screen);
 }
 
+/* Put everything back to the start of the floor */
+static zos_err_t start_floor(void)
+{
+    zos_err_t err;
+
+    gfx_enable_screen(0);
+    actors_clear();
+
+    /* the map says where everyone starts */
+    err = level_load();
+    if (err != ERR_SUCCESS)
+        return err;
+
+    gears_found = 0;
+    draw();
+
+    /* forget keys let go while loading */
+    input_flush();
+    gfx_enable_screen(1);
+    return ERR_SUCCESS;
+}
+
 /* Give the screen back to Zeal 8-bit OS */
 static void leave(void)
 {
@@ -102,6 +118,9 @@ static void leave(void)
 int main(void)
 {
     zos_err_t err = init();
+
+    if (err == ERR_SUCCESS)
+        err = start_floor();
 
     if (err == ERR_SUCCESS) {
         do {

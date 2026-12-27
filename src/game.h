@@ -26,6 +26,7 @@ extern uint16_t held, pressed;
 extern uint8_t gears_found;
 
 /* level.c */
+zos_err_t level_init(void);
 zos_err_t level_load(void);
 void level_open_door(void);
 void level_turn_gears(void); /* while the screen is not being drawn */
@@ -40,6 +41,7 @@ extern body_t body; /* the part of the robot that touches things */
 /* actors.c */
 #define ACTORS 28 /* the most that one floor can hold */
 zos_err_t actors_init(void);
+void actors_clear(void);
 void actor_place(uint8_t marker, int16_t x, int16_t y);
 void actors_update(void);
 void actors_draw(void);

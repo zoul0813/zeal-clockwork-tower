@@ -66,7 +66,8 @@ static void place_markers(void)
     }
 }
 
-zos_err_t level_load(void)
+/* Once, when the game starts */
+zos_err_t level_init(void)
 {
     zos_err_t err = load_tiles(&screen, "tower.zts", TOWER_TILES);
 
@@ -77,9 +78,17 @@ zos_err_t level_load(void)
     if (err != ERR_SUCCESS)
         return err;
 
+    tileflags_register(TILE_FLAGS);
+    return load_file("gears.ztp", gear_colors, sizeof(gear_colors));
+}
+
+/* Every time a floor starts */
+zos_err_t level_load(void)
+{
     /* the floor comes last: it stays in the map, and that is what the robot
      * stands on */
-    err = load_map("back1.ztm", BACK_W, BACK_H, BACK_LAYER);
+    zos_err_t err = load_map("back1.ztm", BACK_W, BACK_H, BACK_LAYER);
+
     if (err != ERR_SUCCESS)
         return err;
 
@@ -88,12 +97,8 @@ zos_err_t level_load(void)
         return err;
 
     place_markers();
-    err = load_file("gears.ztp", gear_colors, sizeof(gear_colors));
-    if (err != ERR_SUCCESS)
-        return err;
-
-    tileflags_register(TILE_FLAGS);
     tileflags_refresh();
+    door_open = 0;
     return ERR_SUCCESS;
 }
 

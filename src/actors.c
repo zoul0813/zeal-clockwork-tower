@@ -31,6 +31,11 @@ zos_err_t actors_init(void)
     return load_tiles(&screen, "gear.zts", GEAR_TILES);
 }
 
+void actors_clear(void)
+{
+    entity_pool_clear(&actors);
+}
+
 /* The body is smaller than the sprite: `side` in from the left and right,
  * `top` down */
 static actor_t* spawn(uint8_t kind, int16_t x, int16_t y, uint8_t side,
