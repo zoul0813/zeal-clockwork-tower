@@ -7,9 +7,12 @@
 #include <zgdk/sprites.h>
 #include "assets.h"
 
+#define SPEED 2 /* pixels a frame */
+
 static gfx_context screen;
 static gfx_sprite sprites[1];
 static gfx_sprite* robot;
+static uint16_t buttons;
 
 static zos_err_t init(void)
 {
@@ -44,6 +47,26 @@ static zos_err_t init(void)
     return ERR_SUCCESS;
 }
 
+static void move(void)
+{
+    if (buttons & BUTTON_LEFT)
+        robot->x -= SPEED;
+    if (buttons & BUTTON_RIGHT)
+        robot->x += SPEED;
+    if (buttons & BUTTON_UP)
+        robot->y -= SPEED;
+    if (buttons & BUTTON_DOWN)
+        robot->y += SPEED;
+}
+
+/* Sprites change while the screen is not being drawn, so nothing tears */
+static void draw(void)
+{
+    gfx_wait_vblank(&screen);
+    sprites_render(&screen);
+    gfx_wait_end_vblank(&screen);
+}
+
 /* Give the screen back to Zeal 8-bit OS */
 static void leave(void)
 {
@@ -56,11 +79,11 @@ int main(void)
     zos_err_t err = init();
 
     if (err == ERR_SUCCESS) {
-        while (!(input_read() & BUTTON_SELECT)) {
-            gfx_wait_vblank(&screen);
-            sprites_render(&screen);
-            gfx_wait_end_vblank(&screen);
-        }
+        do {
+            buttons = input_read();
+            move();
+            draw();
+        } while (!(buttons & BUTTON_SELECT));
     }
 
     leave();
