@@ -47,6 +47,8 @@ tiled2zeal(clockwork FILES
     assets/back1.tmx
     assets/floor2.tmx
     assets/back2.tmx
+    assets/floor3.tmx
+    assets/back3.tmx
 )
 
 # Songs: ready to use, so they are only copied
