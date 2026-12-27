@@ -1,9 +1,24 @@
 /* The room around the robot */
 #include <zgdk/tilemap.h>
+#include <zgdk/tilemap/flags.h>
 #include "game.h"
 
 #define ROOM_W 20 /* tiles */
 #define ROOM_H 15
+
+#define SOLID TF_SOLID
+
+/* What the robot can do with each tile. Anything not listed is only
+ * scenery. */
+/* clang-format off */
+static const uint8_t TILE_FLAGS[256] = {
+    [TILE_STONE] = SOLID, SOLID, SOLID, SOLID, SOLID, SOLID, SOLID, SOLID,
+                   SOLID, SOLID, SOLID, SOLID, SOLID, SOLID, SOLID,
+    [TILE_BLOCK] = SOLID, SOLID, SOLID,
+    [TILE_CRATE] = SOLID,
+};
+/* clang-format on */
+TILEFLAGS_DEFINE_CACHE(ROOM_H);
 
 static uint8_t map[ROOM_W * ROOM_H];
 static Tilemap tilemap;
@@ -41,6 +56,12 @@ zos_err_t level_load(void)
         if (map[i] == 255)
             map[i] = 0;
 
-    return tilemap_load(&screen, &tilemap, map, ROOM_W, ROOM_H, FRONT_LAYER,
-                        0, 0);
+    err = tilemap_load(&screen, &tilemap, map, ROOM_W, ROOM_H, FRONT_LAYER,
+                       0, 0);
+    if (err != ERR_SUCCESS)
+        return err;
+
+    tileflags_register(TILE_FLAGS);
+    tileflags_refresh();
+    return ERR_SUCCESS;
 }

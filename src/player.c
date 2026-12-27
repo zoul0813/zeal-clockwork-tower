@@ -1,17 +1,28 @@
 /* The robot */
 #include <zgdk/anims.h>
 #include <zgdk/input.h>
+#include <zgdk/physics/platformer.h>
 #include <zgdk/sprites.h>
 #include "game.h"
 
-/* Positions and speeds count in sixteenths of a pixel */
-#define PIXELS(n)    ((n) * 16)
-#define TO_PIXELS(n) ((n) >> 4)
+/* The part that touches things is smaller than the sprite */
+#define BODY_W 10
+#define BODY_H 26
 
-#define SPEED   28 /* 1.75 pixels a frame */
-#define GRAVITY 4  /* a quarter of a pixel, every frame */
-#define JUMP    (-86)
-#define FLOOR_Y PIXELS(192)
+/* How the robot moves, in sixteenths of a pixel each frame */
+static const platformer_config_t feel = {
+    .gravity  = 4,
+    .max_fall = 80,
+    /* jump_cut: let go early for a small jump */
+    .jump_vel = -86,
+    .jump_cut = -28,
+    .accel    = 3,
+    .decel    = 4,
+    .max_run  = 28,
+    /* frames of forgiveness at a ledge, and before landing */
+    .coyote = 5,
+    .buffer = 6,
+};
 
 static const uint8_t RUN[]  = { ROBOT_RUN1, ROBOT_RUN2, ROBOT_RUN3,
                                 ROBOT_RUN4, ROBOT_RUN5, ROBOT_RUN6 };
@@ -28,9 +39,8 @@ static const anim_def drop     = { FALLING, 1, 1, ANIM_LOOP };
 static anim_t animation;
 
 static gfx_sprite* robot;
-static int16_t x, y;
-static int16_t fall; /* how fast, down is positive */
-static uint8_t on_ground;
+static body_t body;
+static platformer_state_t control;
 
 zos_err_t player_init(void)
 {
@@ -40,8 +50,7 @@ zos_err_t player_init(void)
     if (!robot)
         return ERR_NO_MORE_MEMORY;
 
-    x = PIXELS(168);
-    y = PIXELS(60);
+    platformer_init(&body, &control, 155, 50, BODY_W, BODY_H);
 
     /* two tiles tall */
     robot->options = SPRITE_OPTION_32PX;
@@ -50,37 +59,34 @@ zos_err_t player_init(void)
 
 static void move(void)
 {
+    int8_t direction = 0;
+
     if (held & BUTTON_LEFT) {
-        x            -= SPEED;
-        robot->flags  = SPRITE_FLIP_X;
+        direction    = -1;
+        robot->flags = SPRITE_FLIP_X;
     }
 
     if (held & BUTTON_RIGHT) {
-        x            += SPEED;
-        robot->flags  = SPRITE_NONE;
+        direction    = 1;
+        robot->flags = SPRITE_NONE;
     }
 
-    if (on_ground && (pressed & BUTTON_B))
-        fall = JUMP;
-    on_ground  = 0;
-    fall      += GRAVITY;
-    y         += fall;
-    if (y >= FLOOR_Y) {
-        y         = FLOOR_Y;
-        fall      = 0;
-        on_ground = 1;
-    }
+    platformer_update(&body, &feel, &control, direction,
+                      (held & BUTTON_B) != 0, (pressed & BUTTON_B) != 0);
+    platformer_move(&body, &feel);
 
-    robot->x = TO_PIXELS(x);
-    robot->y = TO_PIXELS(y);
+    /* sprites are placed 16 pixels right and down; the body sits 3 in and 6
+     * down inside the sprite */
+    robot->x = body_px(&body) + 16 - 3;
+    robot->y = body_py(&body) + 16 - 6;
 }
 
 static void animate(void)
 {
     const anim_def* next = &idle;
 
-    if (!on_ground)
-        next = fall < 0 ? &jump : &drop;
+    if (!(body.state & BODY_ON_GROUND))
+        next = body.vy < 0 ? &jump : &drop;
     else if (held & (BUTTON_LEFT | BUTTON_RIGHT))
         next = &run;
     anim_play(&animation, next);
