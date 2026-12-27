@@ -14,7 +14,8 @@ typedef animated_physics_entity_t actor_t;
 enum {
     GEAR,
     KEY,
-    BEETLE
+    BEETLE,
+    SPARK
 };
 
 #define GEAR_WINDS   24 /* how much spring each one gives back */
@@ -26,7 +27,10 @@ static const uint8_t SHINING[]   = { KEY1, KEY2, KEY3, KEY2 };
 static const anim_def turning    = { TURNING, 4, 6, ANIM_LOOP };
 static const uint8_t SCUTTLING[] = { BEETLE1, BEETLE2, BEETLE3 };
 static const anim_def shining    = { SHINING, 4, 8, ANIM_LOOP };
+static const uint8_t FLASHING[]  = { SPARK1, SPARK2, SPARK3 };
 static const anim_def scuttling  = { SCUTTLING, 3, 8, ANIM_LOOP };
+/* once, then it is done */
+static const anim_def flashing = { FLASHING, 3, 5, 0 };
 
 static entity_pool_t actors;
 static actor_t storage[ACTORS];
@@ -46,7 +50,11 @@ zos_err_t actors_init(void)
     err = load_tiles(&screen, "key.zts", KEY_TILES);
     if (err != ERR_SUCCESS)
         return err;
-    return load_tiles(&screen, "beetle.zts", BEETLE_TILES);
+
+    err = load_tiles(&screen, "beetle.zts", BEETLE_TILES);
+    if (err != ERR_SUCCESS)
+        return err;
+    return load_tiles(&screen, "spark.zts", SPARK_TILES);
 }
 
 void actors_clear(void)
@@ -88,6 +96,16 @@ void actor_place(uint8_t marker, int16_t x, int16_t y)
     }
 }
 
+/* Replace an actor with a spark */
+static void burst(actor_t* a)
+{
+    int16_t x = body_px(&BODY(a)) + LOOK(a).ox;
+    int16_t y = body_py(&BODY(a)) + LOOK(a).oy;
+
+    entity_pool_free(&actors, a);
+    spawn(SPARK, x, y, 0, 0, 16, &flashing);
+}
+
 static void collect(actor_t* a)
 {
     if (LOOK(a).type == KEY) {
@@ -98,7 +116,7 @@ static void collect(actor_t* a)
             level_open_door();
     }
 
-    entity_pool_free(&actors, a);
+    burst(a);
 }
 
 /* Walk, and turn around at a wall, at an edge and at spikes */
@@ -120,7 +138,7 @@ static void update_beetle(actor_t* a)
 
     /* falling, and still above it */
     if (body.vy > 0 && body_py(&body) + body.h < feet - 3) {
-        entity_pool_free(&actors, a);
+        burst(a);
         player_bounce();
     } else {
         player_hurt(body_px(b) + (b->w >> 1));
@@ -133,10 +151,19 @@ void actors_update(void)
 
     ENTITY_POOL_FOR_EACH(&actors, a, physics.visual.type) {
         LOOK(a).sprite->tile = anim_tick(&a->anim);
-        if (LOOK(a).type == BEETLE)
-            update_beetle(a);
-        else if (body_overlap(&BODY(a), &body))
-            collect(a);
+
+        switch (LOOK(a).type) {
+            case GEAR:
+            case KEY:
+                if (body_overlap(&BODY(a), &body))
+                    collect(a);
+                break;
+            case BEETLE: update_beetle(a); break;
+            case SPARK:
+                if (a->anim.done)
+                    entity_pool_free(&actors, a);
+                break;
+        }
     }
 }
 
