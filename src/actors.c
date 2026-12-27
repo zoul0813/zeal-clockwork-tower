@@ -28,6 +28,7 @@ enum {
 #define BEETLE_SPEED 8 /* half a pixel each frame */
 
 /* A vent's timer counts from 0 to STEAM_CYCLE, over and over */
+#define STEAM_WARN  110
 #define STEAM_BLOW  140
 #define STEAM_CYCLE 200
 
@@ -39,7 +40,9 @@ static const anim_def shining    = { SHINING, 4, 8, ANIM_LOOP };
 static const uint8_t FLASHING[]  = { SPARK1, SPARK2, SPARK3 };
 static const anim_def scuttling  = { SCUTTLING, 3, 8, ANIM_LOOP };
 static const uint8_t BLOWING[]   = { STEAM1, STEAM2 };
+static const uint8_t PUFFING[]   = { PUFF1, PUFF2 };
 static const anim_def blowing    = { BLOWING, 2, 4, ANIM_LOOP };
+static const anim_def puffing    = { PUFFING, 2, 6, ANIM_LOOP };
 /* once, then it is done */
 static const anim_def flashing = { FLASHING, 3, 5, 0 };
 
@@ -170,11 +173,29 @@ static void update_beetle(actor_t* a)
     }
 }
 
+/* Quiet, then a puff as a warning, then a column of steam */
 static void update_steam(actor_t* a)
 {
-    if (++a->timer == STEAM_CYCLE)
-        a->timer = 0;
-    LOOK(a).hidden = a->timer < STEAM_BLOW;
+    switch (++a->timer) {
+        case STEAM_WARN:
+            LOOK(a).hidden = 0;
+            LOOK(a).tall   = 0;
+
+            /* down at the nozzle */
+            LOOK(a).oy = 12;
+            animated_physics_entity_play(&a->entity, &puffing);
+            break;
+        case STEAM_BLOW:
+            LOOK(a).tall = 1;
+            LOOK(a).oy   = -4;
+            animated_physics_entity_play(&a->entity, &blowing);
+            break;
+        case STEAM_CYCLE:
+            LOOK(a).hidden = 1;
+            a->timer       = 0;
+            break;
+    }
+
     if (a->timer >= STEAM_BLOW && body_overlap(&BODY(a), &body))
         player_hurt(body_px(&BODY(a)) + 4);
 }
