@@ -57,7 +57,8 @@ void player_update(void);
 void player_draw(void);
 void player_hurt(int16_t from_x);
 void player_bounce(void);
-extern body_t body; /* the part of the robot that touches things */
+extern body_t body;   /* the part of the robot that touches things */
+extern int8_t facing; /* -1 left, 1 right */
 
 /* actors.c */
 #define ACTORS 28 /* the most that one floor can hold */

@@ -67,7 +67,7 @@ static void read_input(void)
 static void draw(void)
 {
     camera_follow_target(&camera, body_px(&body), body_py(&body), body.w,
-                         body.h, 0);
+                         body.h, facing);
     player_draw();
     actors_draw();
     hud_update();
@@ -123,7 +123,16 @@ static zos_err_t start_floor(void)
     gears_found = 0;
     spring      = SPRING_MAX;
     state       = PLAYING;
+
+    /* go straight to the robot */
+    camera.max_step = 0;
     draw();
+
+    /* then look 40 pixels ahead of it */
+    camera.lead = 40;
+
+    /* and never move faster than this */
+    camera.max_step = 5;
 
     /* forget keys let go while loading */
     input_flush();

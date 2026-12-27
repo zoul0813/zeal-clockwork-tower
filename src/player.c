@@ -49,6 +49,7 @@ static anim_t animation;
 
 static gfx_sprite* robot;
 body_t body;
+int8_t facing = 1;
 static platformer_state_t control;
 static uint8_t hurt; /* frames of flashing left */
 static uint8_t hidden;
@@ -71,6 +72,7 @@ void player_spawn(int16_t x, int16_t y)
 {
     platformer_init(&body, &control, x + 3, y + 6, BODY_W, BODY_H);
     hurt = hidden = 0;
+    facing        = 1;
 }
 
 /* Up or Down takes hold of a ladder. Left, Right or Jump lets go. */
@@ -102,16 +104,13 @@ static void steer(void)
 {
     int8_t direction = 0;
 
-    if (held & BUTTON_LEFT) {
-        direction    = -1;
-        robot->flags = SPRITE_FLIP_X;
-    }
-
-    if (held & BUTTON_RIGHT) {
-        direction    = 1;
-        robot->flags = SPRITE_NONE;
-    }
-
+    if (held & BUTTON_LEFT)
+        direction = -1;
+    if (held & BUTTON_RIGHT)
+        direction = 1;
+    if (direction)
+        facing = direction;
+    robot->flags = facing < 0 ? SPRITE_FLIP_X : SPRITE_NONE;
     climb(direction);
     platformer_update(&body, &feel, &control, direction,
                       (held & BUTTON_B) != 0, (pressed & BUTTON_B) != 0);
