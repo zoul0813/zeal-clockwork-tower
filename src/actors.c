@@ -13,16 +13,20 @@ typedef animated_physics_entity_t actor_t;
 /* the kinds of actor */
 enum {
     GEAR,
-    KEY
+    KEY,
+    BEETLE
 };
 
-#define GEAR_WINDS 24 /* how much spring each one gives back */
-#define KEY_WINDS  96
+#define GEAR_WINDS   24 /* how much spring each one gives back */
+#define KEY_WINDS    96
+#define BEETLE_SPEED 8 /* half a pixel each frame */
 
-static const uint8_t TURNING[] = { GEAR1, GEAR2, GEAR3, GEAR4 };
-static const uint8_t SHINING[] = { KEY1, KEY2, KEY3, KEY2 };
-static const anim_def turning  = { TURNING, 4, 6, ANIM_LOOP };
-static const anim_def shining  = { SHINING, 4, 8, ANIM_LOOP };
+static const uint8_t TURNING[]   = { GEAR1, GEAR2, GEAR3, GEAR4 };
+static const uint8_t SHINING[]   = { KEY1, KEY2, KEY3, KEY2 };
+static const anim_def turning    = { TURNING, 4, 6, ANIM_LOOP };
+static const uint8_t SCUTTLING[] = { BEETLE1, BEETLE2, BEETLE3 };
+static const anim_def shining    = { SHINING, 4, 8, ANIM_LOOP };
+static const anim_def scuttling  = { SCUTTLING, 3, 8, ANIM_LOOP };
 
 static entity_pool_t actors;
 static actor_t storage[ACTORS];
@@ -38,7 +42,11 @@ zos_err_t actors_init(void)
     err = load_tiles(&screen, "gear.zts", GEAR_TILES);
     if (err != ERR_SUCCESS)
         return err;
-    return load_tiles(&screen, "key.zts", KEY_TILES);
+
+    err = load_tiles(&screen, "key.zts", KEY_TILES);
+    if (err != ERR_SUCCESS)
+        return err;
+    return load_tiles(&screen, "beetle.zts", BEETLE_TILES);
 }
 
 void actors_clear(void)
@@ -67,9 +75,16 @@ static actor_t* spawn(uint8_t kind, int16_t x, int16_t y, uint8_t side,
 /* Turn a marker from the map into the thing it stands for */
 void actor_place(uint8_t marker, int16_t x, int16_t y)
 {
+    actor_t* a;
+
     switch (marker) {
         case MARK_GEAR: spawn(GEAR, x, y, 2, 2, 12, &turning); break;
         case MARK_KEY: spawn(KEY, x, y, 2, 1, 14, &shining); break;
+        case MARK_BEETLE:
+            a = spawn(BEETLE, x, y, 1, 5, 11, &scuttling);
+            if (a)
+                BODY(a).vx = -BEETLE_SPEED;
+            break;
     }
 }
 
@@ -86,13 +101,30 @@ static void collect(actor_t* a)
     entity_pool_free(&actors, a);
 }
 
+/* Walk, and turn around at a wall, at an edge and at spikes */
+static void update_beetle(actor_t* a)
+{
+    body_t* b = &BODY(a);
+    int16_t ahead, feet;
+
+    b->x  += b->vx;
+    ahead  = body_px(b) + (b->vx < 0 ? -1 : b->w);
+    feet   = body_py(b) + b->h;
+    if ((tileflags_at(ahead, feet - 4) & (TF_SOLID | HAZARD)) ||
+        !(tileflags_at(ahead, feet) & (TF_SOLID | TF_ONEWAY)))
+        b->vx = -b->vx;
+    LOOK(a).flip = b->vx > 0 ? SPRITE_FLIP_X : SPRITE_NONE;
+}
+
 void actors_update(void)
 {
     actor_t* a;
 
     ENTITY_POOL_FOR_EACH(&actors, a, physics.visual.type) {
         LOOK(a).sprite->tile = anim_tick(&a->anim);
-        if (body_overlap(&BODY(a), &body))
+        if (LOOK(a).type == BEETLE)
+            update_beetle(a);
+        else if (body_overlap(&BODY(a), &body))
             collect(a);
     }
 }
