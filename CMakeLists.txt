@@ -22,6 +22,7 @@ add_executable(clockwork
     src/hud.c
     src/audio.c
     src/save.c
+    src/title.c
     src/assets.c
 )
 target_link_libraries(clockwork PUBLIC zgdk zvb_gfx zvb_sound zvb_dma)

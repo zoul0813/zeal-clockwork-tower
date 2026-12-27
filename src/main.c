@@ -22,7 +22,8 @@ static uint8_t banner;   /* frames left to show the name of the floor */
 static const char* const NAMES[FLOORS] = { "THE WORKSHOP", "THE GEARWORKS",
                                            "THE BELFRY" };
 
-/* Every image in the tower, and the tile where each one starts */
+/* Every image in the tower, and the tile where each one starts. The title
+ * covers them all. */
 static const struct {
     const char* file;
     uint8_t first_tile;
@@ -32,7 +33,6 @@ static const struct {
     { "gear.zts", GEAR_TILES },     { "key.zts", KEY_TILES },
     { "beetle.zts", BEETLE_TILES }, { "lift.zts", LIFT_TILES },
     { "spark.zts", SPARK_TILES },   { "gauge.zts", GAUGE_TILES },
-    { "font.zts", FONT_TILES },
 };
 #define IMAGE_COUNT (sizeof(IMAGES) / sizeof(IMAGES[0]))
 
@@ -61,7 +61,10 @@ static zos_err_t init(void)
 
     sprites_clear(&screen);
     sprites_register_arena(sprites, SPRITES);
-    err = load_images();
+
+    /* the title needs letters before the tower is loaded, and nothing ever
+     * covers them */
+    err = load_tiles(&screen, "font.zts", FONT_TILES);
     if (err != ERR_SUCCESS)
         return err;
 
@@ -88,7 +91,7 @@ static zos_err_t init(void)
                             240);
 }
 
-static void read_input(void)
+void read_input(void)
 {
     uint16_t before = held;
 
@@ -97,10 +100,8 @@ static void read_input(void)
 }
 
 /* Sprites change while the screen is not being drawn, so nothing tears */
-static void draw(void)
+void draw(void)
 {
-    camera_follow_target(&camera, body_px(&body), body_py(&body), body.w,
-                         body.h, facing);
     player_draw();
     actors_draw();
     hud_update();
@@ -117,6 +118,12 @@ static void draw(void)
     level_turn_gears();
     gfx_wait_end_vblank(&screen);
     audio_tick();
+}
+
+static void follow_robot(void)
+{
+    camera_follow_target(&camera, body_px(&body), body_py(&body), body.w,
+                         body.h, facing);
 }
 
 void spring_add(uint8_t steps)
@@ -157,7 +164,7 @@ static void run_clock(void)
         seconds++;
 }
 
-/* Nothing moves until Start is pressed again. Select still quits. */
+/* Nothing moves until Start is pressed again. Select gives up. */
 static void pause(void)
 {
     text_hide();
@@ -195,6 +202,8 @@ static zos_err_t start_floor(void)
 
     /* go straight to the robot */
     camera.max_step = 0;
+    follow_robot();
+    hud_show(1);
     draw();
 
     /* then look 40 pixels ahead of it */
@@ -209,8 +218,8 @@ static zos_err_t start_floor(void)
     return ERR_SUCCESS;
 }
 
-/* Out of the last door: show the time, then start a new climb */
-static zos_err_t win(void)
+/* Out of the last door */
+static void win(void)
 {
     char time[]    = "TIME 00:00";
     char record[]  = "BEST 00:00";
@@ -232,10 +241,6 @@ static zos_err_t win(void)
         actors_update();
         draw();
     }
-
-    floor_number = 0;
-    seconds      = 0;
-    return start_floor();
 }
 
 /* The floor is over: say why, wait a moment, then start the right floor */
@@ -251,8 +256,10 @@ static zos_err_t end_floor(void)
     } else {
         audio_effect(SFX_DOOR);
         player_leave();
-        if (++floor_number == FLOORS)
-            return win();
+        if (++floor_number == FLOORS) {
+            win();
+            return ERR_SUCCESS;
+        }
 
         text_show(0, "UP WE GO!", 90);
     }
@@ -267,6 +274,47 @@ static zos_err_t end_floor(void)
     }
 
     return start_floor();
+}
+
+/* One climb, from the first floor to the last door */
+static zos_err_t play(void)
+{
+    zos_err_t err;
+
+    gfx_enable_screen(0);
+    err = load_images();
+    if (err != ERR_SUCCESS)
+        return err;
+
+    floor_number = 0;
+    seconds      = 0;
+    err          = start_floor();
+    audio_play(SONG_TOWER);
+
+    while (err == ERR_SUCCESS && floor_number < FLOORS) {
+        read_input();
+        if (pressed & BUTTON_START)
+            pause();
+        if (pressed & BUTTON_SELECT)
+            break;
+
+        run_clock();
+        run_spring();
+        player_update();
+        actors_update();
+        if (spring == 0)
+            state = WOUND_DOWN;
+        else if (level_at_door())
+            state = CLIMBED;
+        follow_robot();
+        if (banner && --banner == 0)
+            text_hide();
+        draw();
+        if (state != PLAYING)
+            err = end_floor();
+    }
+
+    return err;
 }
 
 /* Give the screen back to Zeal 8-bit OS */
@@ -284,32 +332,7 @@ int main(void)
 {
     zos_err_t err = init();
 
-    if (err == ERR_SUCCESS)
-        err = start_floor();
-
-    if (err == ERR_SUCCESS) {
-        audio_play(SONG_TOWER);
-
-        do {
-            read_input();
-            if (pressed & BUTTON_START)
-                pause();
-            run_clock();
-            run_spring();
-            player_update();
-            actors_update();
-            if (spring == 0)
-                state = WOUND_DOWN;
-            else if (level_at_door())
-                state = CLIMBED;
-            if (banner && --banner == 0)
-                text_hide();
-            draw();
-            if (state != PLAYING)
-                err = end_floor();
-        } while (err == ERR_SUCCESS && !(held & BUTTON_SELECT));
-    }
-
+    while (err == ERR_SUCCESS && title_run()) err = play();
     leave();
     return err;
 }

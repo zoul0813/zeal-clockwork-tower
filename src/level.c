@@ -104,6 +104,12 @@ zos_err_t level_load(uint8_t number)
     return ERR_SUCCESS;
 }
 
+/* Stop the machinery */
+void level_leave(void)
+{
+    door_open = 0;
+}
+
 /* Draw the open door over the shut one */
 void level_open_door(void)
 {

@@ -16,6 +16,7 @@
 static gfx_sprite* count; /* the digit that changes */
 static gfx_sprite* key;
 static gfx_sprite* gauge;
+static uint8_t shown;
 static gfx_sprite* text; /* TEXT_LINES rows of TEXT_LENGTH letters */
 
 static gfx_sprite* place(uint16_t x, uint8_t tile)
@@ -49,12 +50,26 @@ zos_err_t hud_init(void)
     return ERR_SUCCESS;
 }
 
+/* The gauge and the counter, 11 sprites in a row from the key on */
+void hud_show(uint8_t on)
+{
+    uint8_t i;
+
+    shown = on;
+
+    for (i = 0; i < HUD_SPRITES - TEXT_LINES * TEXT_LENGTH; i++)
+        key[i].y = on ? HUD_Y : 0;
+}
+
 void hud_update(void)
 {
     static uint8_t blink;
     /* 10 steps of spring for each coil */
     uint8_t coils = (spring + 9) / 10;
     uint8_t i;
+
+    if (!shown)
+        return;
 
     for (i = 0; i < GAUGES; i++) {
         uint8_t lit    = coils > COILS ? COILS : coils;

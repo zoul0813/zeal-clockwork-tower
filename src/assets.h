@@ -92,6 +92,7 @@
 #define FONT_SLASH   244
 #define FONT_COLON   245
 #define FONT_BANG    246
+#define FONT_SPACE   251
 
 /* Read a whole file into memory */
 zos_err_t load_file(const char* name, void* buffer, uint16_t size);

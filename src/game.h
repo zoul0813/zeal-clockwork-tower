@@ -43,10 +43,17 @@ typedef enum {
 } state_t;
 extern state_t state;
 
+void read_input(void);
+void draw(void);
+
+/* title.c */
+uint8_t title_run(void);
+
 /* level.c */
 #define HAZARD TF_USER1 /* our own flag, for tiles that hurt */
 zos_err_t level_init(void);
 zos_err_t level_load(uint8_t number);
+void level_leave(void);
 void level_open_door(void);
 uint8_t level_at_door(void);
 void level_turn_gears(void); /* while the screen is not being drawn */
@@ -76,6 +83,7 @@ void actors_draw(void);
 #define TEXT_LENGTH 20
 #define HUD_SPRITES (11 + TEXT_LINES * TEXT_LENGTH)
 zos_err_t hud_init(void);
+void hud_show(uint8_t on);
 void hud_update(void);
 void text_show(uint8_t line, const char* words, uint8_t y);
 void text_hide(void);
