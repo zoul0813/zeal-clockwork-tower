@@ -85,6 +85,7 @@ static void draw(void)
      * never heard. DMA leaves them on. */
     if (sprites_render_dma(&screen) != GFX_SUCCESS)
         sprites_render(&screen);
+    level_turn_gears();
     gfx_wait_end_vblank(&screen);
 }
 

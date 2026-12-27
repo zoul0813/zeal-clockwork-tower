@@ -24,7 +24,9 @@ TILEFLAGS_DEFINE_CACHE(MAP_SIZE);
 
 static uint8_t map[MAP_SIZE * MAP_SIZE];
 static Tilemap tilemap;
-static uint8_t door_column, door_row;
+static uint8_t door_column, door_row, door_open;
+static uint16_t gear_colors[4][GEAR_SHADES];
+static uint8_t turn, turn_timer;
 
 static zos_err_t load_map(const char* name, uint8_t width, uint8_t height,
                           uint8_t layer)
@@ -86,6 +88,9 @@ zos_err_t level_load(void)
         return err;
 
     place_markers();
+    err = load_file("gears.ztp", gear_colors, sizeof(gear_colors));
+    if (err != ERR_SUCCESS)
+        return err;
 
     tileflags_register(TILE_FLAGS);
     tileflags_refresh();
@@ -105,4 +110,18 @@ void level_open_door(void)
         gfx_tilemap_load(&screen, tiles, 2, FRONT_LAYER, door_column,
                          door_row + row);
     }
+
+    door_open = 1;
+}
+
+/* The gears turn without drawing a single tile: only their colors change */
+void level_turn_gears(void)
+{
+    if (!door_open || ++turn_timer < 5)
+        return;
+
+    turn_timer = 0;
+    turn       = (turn + 1) & 3;
+    gfx_palette_load(&screen, gear_colors[turn], sizeof(gear_colors[turn]),
+                     GEAR_COLORS);
 }

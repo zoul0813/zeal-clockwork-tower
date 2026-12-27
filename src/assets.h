@@ -33,6 +33,11 @@
 #define MARK_GEAR  123
 #define MARK_LAST  127
 
+/* The background gears are painted with the last 64 colors. gears.gif has
+ * those colors four times over, for four positions of the gears. */
+#define GEAR_COLORS 192
+#define GEAR_SHADES 64
+
 /* The robot's images: two tiles each, head first */
 #define ROBOT_STAND   144
 #define ROBOT_BREATHE 146
