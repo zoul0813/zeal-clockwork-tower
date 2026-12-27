@@ -9,6 +9,16 @@
  * pixels. */
 #define ROBOT_TILES 144
 
+/* The robot's images: two tiles each, head first */
+#define ROBOT_STAND   144
+#define ROBOT_BREATHE 146
+#define ROBOT_RUN1    148
+#define ROBOT_RUN2    150
+#define ROBOT_RUN3    152
+#define ROBOT_RUN4    154
+#define ROBOT_RUN5    156
+#define ROBOT_RUN6    158
+
 /* Read a whole file into memory */
 zos_err_t load_file(const char* name, void* buffer, uint16_t size);
 
