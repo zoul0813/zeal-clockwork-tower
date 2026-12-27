@@ -73,7 +73,11 @@ static void draw(void)
 
     /* half speed looks further away */
     camera_scroll_layer(&camera, BACK_LAYER, 1, 1);
-    sprites_render(&screen);
+
+    /* The CPU copy turns interrupts off, and a key let go during it is
+     * never heard. DMA leaves them on. */
+    if (sprites_render_dma(&screen) != GFX_SUCCESS)
+        sprites_render(&screen);
     gfx_wait_end_vblank(&screen);
 }
 

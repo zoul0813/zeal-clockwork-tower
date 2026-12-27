@@ -21,7 +21,7 @@ add_executable(clockwork
     src/actors.c
     src/assets.c
 )
-target_link_libraries(clockwork PUBLIC zgdk zvb_gfx zvb_sound)
+target_link_libraries(clockwork PUBLIC zgdk zvb_gfx zvb_sound zvb_dma)
 
 # Images: GIF in, colors (.ztp) and tiles (.zts) out
 gif2zeal(clockwork FILES
