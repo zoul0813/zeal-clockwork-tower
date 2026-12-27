@@ -7,9 +7,10 @@
 
 /* Where each image's tiles start in video memory. One tile is 16 by 16
  * pixels. */
-#define TOWER_TILES 0
-#define TILE_WALL   48 /* plain bricks, four kinds */
-#define ROBOT_TILES 144
+#define TOWER_TILES    0
+#define TILE_WALL      48 /* plain bricks, four kinds */
+#define BACKDROP_TILES 64
+#define ROBOT_TILES    144
 
 /* The tower's pieces that the robot can touch */
 #define TILE_STONE  1 /* 15 of them, for every kind of edge */
