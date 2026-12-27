@@ -17,6 +17,7 @@ find_package(ZGDK REQUIRED)
 add_executable(clockwork
     src/main.c
     src/player.c
+    src/level.c
     src/assets.c
 )
 target_link_libraries(clockwork PUBLIC zgdk zvb_gfx zvb_sound)

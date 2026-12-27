@@ -6,10 +6,15 @@
 #include <zvb_gfx.h>
 #include "assets.h"
 
+#define FRONT_LAYER 1
+
 /* main.c */
 extern gfx_context screen;
 /* buttons down now, and buttons that just went down */
 extern uint16_t held, pressed;
+
+/* level.c */
+zos_err_t level_load(void);
 
 /* player.c */
 zos_err_t player_init(void);

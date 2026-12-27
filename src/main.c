@@ -31,6 +31,10 @@ static zos_err_t init(void)
     if (err != ERR_SUCCESS)
         return err;
 
+    err = level_load();
+    if (err != ERR_SUCCESS)
+        return err;
+
     err = player_init();
     if (err != ERR_SUCCESS)
         return err;
