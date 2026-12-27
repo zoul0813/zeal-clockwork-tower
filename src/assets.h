@@ -10,6 +10,8 @@
 #define TOWER_TILES    0
 #define BACKDROP_TILES 64
 #define ROBOT_TILES    144
+#define GEAR_TILES     176
+#define FONT_TILES     208
 
 /* The tower's pieces that the robot can touch */
 #define TILE_STONE      1 /* 15 of them, for every kind of edge */
@@ -19,6 +21,11 @@
 #define TILE_LADDER_TOP 25
 #define TILE_LADDER     41
 #define TILE_CRATE      32
+
+/* Markers in the map. They only show in Tiled: here these tiles are
+ * see-through. */
+#define MARK_START 122
+#define MARK_GEAR  123
 
 /* The robot's images: two tiles each, head first */
 #define ROBOT_STAND   144
@@ -33,6 +40,16 @@
 #define ROBOT_FALL    162
 #define ROBOT_CLIMB1  164
 #define ROBOT_CLIMB2  166
+
+/* Things to find */
+#define GEAR1 176 /* four tiles of a turning gear */
+#define GEAR2 177
+#define GEAR3 178
+#define GEAR4 179
+
+/* Letters: 0 to 9, A to Z, then a few signs */
+#define FONT_DIGITS 208
+#define FONT_SLASH  244
 
 /* Read a whole file into memory */
 zos_err_t load_file(const char* name, void* buffer, uint16_t size);
