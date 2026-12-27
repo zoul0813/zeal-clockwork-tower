@@ -1,6 +1,7 @@
 /* The floor of the tower that the robot is on */
 #include <zgdk/tilemap.h>
 #include "game.h"
+#include "tints.h"
 
 #define SOLID  TF_SOLID
 #define PLANK  TF_ONEWAY /* stand on it, or jump up through it */
@@ -106,6 +107,8 @@ zos_err_t level_load(uint8_t number)
 
     place_markers();
     tileflags_refresh();
+    gfx_palette_load(&screen, (void*)TINTS[number], sizeof(TINTS[number]),
+                     TINT_FIRST);
     door_open = 0;
     return ERR_SUCCESS;
 }
