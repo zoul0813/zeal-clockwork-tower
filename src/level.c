@@ -42,6 +42,22 @@ static zos_err_t load_map(const char* name, uint8_t width, uint8_t height,
     return tilemap_load(&screen, &tilemap, map, width, height, layer, 0, 0);
 }
 
+/* Look through the map for markers */
+static void place_markers(void)
+{
+    const uint8_t* tile = map;
+    uint8_t column, row;
+
+    for (row = 0; row < MAP_SIZE; row++) {
+        for (column = 0; column < MAP_SIZE; column++, tile++) {
+            if (*tile == MARK_START)
+                player_spawn(column * 16, row * 16);
+            else if (*tile > MARK_START && *tile <= MARK_LAST)
+                actor_place(*tile, column * 16, row * 16);
+        }
+    }
+}
+
 zos_err_t level_load(void)
 {
     zos_err_t err = load_tiles(&screen, "tower.zts", TOWER_TILES);
@@ -62,6 +78,8 @@ zos_err_t level_load(void)
     err = load_map("floor1.ztm", MAP_SIZE, MAP_SIZE, FRONT_LAYER);
     if (err != ERR_SUCCESS)
         return err;
+
+    place_markers();
 
     tileflags_register(TILE_FLAGS);
     tileflags_refresh();

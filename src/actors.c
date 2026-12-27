@@ -3,37 +3,73 @@
 #include <zgdk/sprites.h>
 #include "game.h"
 
+/* a sprite, a body and an animation in one */
+typedef animated_physics_entity_t actor_t;
+
+/* Shorter names for the two parts we use most */
+#define LOOK(a) ((a)->physics.visual)
+#define BODY(a) ((a)->physics.body)
+
+/* the kinds of actor */
+enum {
+    GEAR
+};
+
 static const uint8_t TURNING[] = { GEAR1, GEAR2, GEAR3, GEAR4 };
 static const anim_def turning  = { TURNING, 4, 6, ANIM_LOOP };
 
-/* a sprite, a body and an animation in one */
-static animated_physics_entity_t gear;
+static entity_pool_t actors;
+static actor_t storage[ACTORS];
 
 zos_err_t actors_init(void)
 {
-    gfx_sprite blank   = { 0 };
-    gfx_sprite* sprite = sprites_register(blank);
+    zos_err_t err = sprite_entities_init(&actors, storage, ACTORS,
+                                         sizeof(actor_t));
 
-    if (!sprite)
-        return ERR_NO_MORE_MEMORY;
-
-    /* the body is 12 by 12, in the middle of a 16 by 16 tile */
-    animated_physics_entity_init(&gear, sprite, 7 * 16 + 2, 35 * 16 + 2, 12,
-                                 12);
-    gear.physics.visual.ox = gear.physics.visual.oy = -2;
-    animated_physics_entity_play(&gear, &turning);
+    if (err != ERR_SUCCESS)
+        return err;
     return load_tiles(&screen, "gear.zts", GEAR_TILES);
+}
+
+/* The body is smaller than the sprite: `side` in from the left and right,
+ * `top` down */
+static actor_t* spawn(uint8_t kind, int16_t x, int16_t y, uint8_t side,
+                      uint8_t top, uint8_t height, const anim_def* anim)
+{
+    actor_t* a = physics_entities_spawn(&actors, kind, x + side, y + top,
+                                        16 - 2 * side, height);
+
+    /* the pool is full */
+    if (!a)
+        return 0;
+
+    LOOK(a).ox = -side;
+    LOOK(a).oy = -top;
+    animated_physics_entity_play(a, anim);
+    return a;
+}
+
+/* Turn a marker from the map into the thing it stands for */
+void actor_place(uint8_t marker, int16_t x, int16_t y)
+{
+    switch (marker) {
+        case MARK_GEAR: spawn(GEAR, x, y, 2, 2, 12, &turning); break;
+    }
 }
 
 void actors_update(void)
 {
-    gear.physics.visual.sprite->tile = anim_tick(&gear.anim);
-    if (body_overlap(&gear.physics.body, &body))
-        gear.physics.visual.hidden = 1;
+    actor_t* a;
+
+    ENTITY_POOL_FOR_EACH(&actors, a, physics.visual.type) {
+        LOOK(a).sprite->tile = anim_tick(&a->anim);
+        if (body_overlap(&BODY(a), &body))
+            entity_pool_free(&actors, a);
+    }
 }
 
 void actors_draw(void)
 {
     entity_view_set(camera.x, camera.y);
-    physics_entity_sync(&gear.physics);
+    physics_entities_sync(&actors);
 }

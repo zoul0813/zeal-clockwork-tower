@@ -54,12 +54,15 @@ zos_err_t player_init(void)
     if (!robot)
         return ERR_NO_MORE_MEMORY;
 
-    platformer_init(&body, &control, 3 * 16, 37 * 16 - BODY_H, BODY_W,
-                    BODY_H);
-
     /* two tiles tall */
     robot->options = SPRITE_OPTION_32PX;
     return load_tiles(&screen, "robot.zts", ROBOT_TILES);
+}
+
+/* x and y are the corner of the sprite */
+void player_spawn(int16_t x, int16_t y)
+{
+    platformer_init(&body, &control, x + 3, y + 6, BODY_W, BODY_H);
 }
 
 /* Up or Down takes hold of a ladder. Left, Right or Jump lets go. */

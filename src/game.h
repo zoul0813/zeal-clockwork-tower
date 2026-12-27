@@ -27,13 +27,15 @@ zos_err_t level_load(void);
 
 /* player.c */
 zos_err_t player_init(void);
+void player_spawn(int16_t x, int16_t y);
 void player_update(void);
 void player_draw(void);
 extern body_t body; /* the part of the robot that touches things */
 
 /* actors.c */
-#define ACTORS 1
+#define ACTORS 28 /* the most that one floor can hold */
 zos_err_t actors_init(void);
+void actor_place(uint8_t marker, int16_t x, int16_t y);
 void actors_update(void);
 void actors_draw(void);
 

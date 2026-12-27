@@ -26,6 +26,7 @@
  * see-through. */
 #define MARK_START 122
 #define MARK_GEAR  123
+#define MARK_LAST  127
 
 /* The robot's images: two tiles each, head first */
 #define ROBOT_STAND   144
