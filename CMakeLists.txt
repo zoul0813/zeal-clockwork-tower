@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 3.16)
+
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin)
+file(MAKE_DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+
+# Zeal 8-bit OS, the Video Board SDK and the Zeal Game Dev Kit
+set(ZOS_TOOLCHAIN sdcc)
+include($ENV{ZOS_PATH}/cmake/zos_init.cmake)
+zos_use(zvb)
+zos_use(zgdk)
+
+project(clockwork C ASM)
+
+find_package(ZVB_SDK REQUIRED)
+find_package(ZGDK REQUIRED)
+
+add_executable(clockwork
+    src/main.c
+    src/assets.c
+)
+target_link_libraries(clockwork PUBLIC zgdk zvb_gfx zvb_sound)
+
+# Images: GIF in, colors (.ztp) and tiles (.zts) out
+gif2zeal(clockwork FILES
+    assets/robot.gif
+)
+
+# Writes bin/clockwork.bin
+zos_add_outputs(clockwork)
+
+# The game loads its files from the folder it is in, so copy them all there
+add_custom_target(game_files ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_BINARY_DIR}/assets ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+add_dependencies(game_files clockwork)
