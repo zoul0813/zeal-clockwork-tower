@@ -6,7 +6,7 @@
 #include <zgdk/sprites.h>
 #include "game.h"
 
-#define SPRITES 1
+#define SPRITES (1 + ACTORS) /* the robot, and everything else */
 
 gfx_context screen;
 camera_t camera;
@@ -40,6 +40,10 @@ static zos_err_t init(void)
     if (err != ERR_SUCCESS)
         return err;
 
+    err = actors_init();
+    if (err != ERR_SUCCESS)
+        return err;
+
     err = camera_init_view(&camera, MAP_SIZE * 16, MAP_SIZE * 16, 320, 240);
     if (err != ERR_SUCCESS)
         return err;
@@ -62,6 +66,7 @@ static void draw(void)
     camera_follow_target(&camera, body_px(&body), body_py(&body), body.w,
                          body.h, 0);
     player_draw();
+    actors_draw();
     gfx_wait_vblank(&screen);
     camera_scroll_layer(&camera, FRONT_LAYER, 0, 0);
 
@@ -89,6 +94,7 @@ int main(void)
         do {
             read_input();
             player_update();
+            actors_update();
             draw();
         } while (!(held & BUTTON_SELECT));
     }

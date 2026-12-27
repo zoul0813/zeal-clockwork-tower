@@ -31,4 +31,10 @@ void player_update(void);
 void player_draw(void);
 extern body_t body; /* the part of the robot that touches things */
 
+/* actors.c */
+#define ACTORS 1
+zos_err_t actors_init(void);
+void actors_update(void);
+void actors_draw(void);
+
 #endif
