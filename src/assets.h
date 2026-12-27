@@ -18,6 +18,8 @@
 #define ROBOT_RUN4    154
 #define ROBOT_RUN5    156
 #define ROBOT_RUN6    158
+#define ROBOT_JUMP    160
+#define ROBOT_FALL    162
 
 /* Read a whole file into memory */
 zos_err_t load_file(const char* name, void* buffer, uint16_t size);
