@@ -7,6 +7,7 @@
 #define ROOM_H 15
 
 #define SOLID TF_SOLID
+#define PLANK TF_ONEWAY /* stand on it, or jump up through it */
 
 /* What the robot can do with each tile. Anything not listed is only
  * scenery. */
@@ -15,6 +16,8 @@ static const uint8_t TILE_FLAGS[256] = {
     [TILE_STONE] = SOLID, SOLID, SOLID, SOLID, SOLID, SOLID, SOLID, SOLID,
                    SOLID, SOLID, SOLID, SOLID, SOLID, SOLID, SOLID,
     [TILE_BLOCK] = SOLID, SOLID, SOLID,
+    [TILE_PLANK] = PLANK, PLANK, PLANK,
+    [TILE_GIRDER] = PLANK, PLANK, PLANK,
     [TILE_CRATE] = SOLID,
 };
 /* clang-format on */
