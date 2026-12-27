@@ -53,12 +53,17 @@ static zos_err_t show_image(void)
 /* 1 to play, 0 to quit */
 uint8_t title_run(void)
 {
+    char record[] = "BEST 00:00";
     uint8_t blink = 0;
 
     if (show_image() != ERR_SUCCESS)
         return 0;
 
     audio_play(SONG_TITLE);
+    if (best != NO_TIME) {
+        write_time(record + 5, best);
+        text_show(1, record, 206);
+    }
 
     while (1) {
         read_input();
