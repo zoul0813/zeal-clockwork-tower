@@ -154,6 +154,12 @@ void player_hurt(int16_t from_x)
     spring_lose(HURT_COST);
 }
 
+/* Off the back of a beetle: higher while Jump is held */
+void player_bounce(void)
+{
+    body.vy = held & BUTTON_B ? feel.jump_vel : -56;
+}
+
 /* Look at the tile just above the robot's feet */
 static void check_spikes(void)
 {

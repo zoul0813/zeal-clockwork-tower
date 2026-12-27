@@ -115,8 +115,16 @@ static void update_beetle(actor_t* a)
         b->vx = -b->vx;
     LOOK(a).flip = b->vx > 0 ? SPRITE_FLIP_X : SPRITE_NONE;
 
-    if (body_overlap(b, &body))
+    if (!body_overlap(b, &body))
+        return;
+
+    /* falling, and still above it */
+    if (body.vy > 0 && body_py(&body) + body.h < feet - 3) {
+        entity_pool_free(&actors, a);
+        player_bounce();
+    } else {
         player_hurt(body_px(b) + (b->w >> 1));
+    }
 }
 
 void actors_update(void)
