@@ -55,7 +55,7 @@ zos_err_t player_init(void);
 void player_spawn(int16_t x, int16_t y);
 void player_update(void);
 void player_draw(void);
-void player_hurt(void);
+void player_hurt(int16_t from_x);
 extern body_t body; /* the part of the robot that touches things */
 
 /* actors.c */

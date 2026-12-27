@@ -13,6 +13,8 @@
 #define HURT_COST   40 /* of the 240 in a full spring */
 /* flashing: nothing can hurt the robot again yet */
 #define HURT_FRAMES 90
+/* the first of those: thrown back, out of control */
+#define STUN_FRAMES 16
 
 /* How the robot moves, in sixteenths of a pixel each frame */
 static const platformer_config_t feel = {
@@ -96,7 +98,7 @@ static void climb(int8_t direction)
     }
 }
 
-static void move(void)
+static void steer(void)
 {
     int8_t direction = 0;
 
@@ -113,7 +115,6 @@ static void move(void)
     climb(direction);
     platformer_update(&body, &feel, &control, direction,
                       (held & BUTTON_B) != 0, (pressed & BUTTON_B) != 0);
-    platformer_move(&body, &feel);
 }
 
 static void animate(void)
@@ -135,7 +136,8 @@ static void animate(void)
     robot->tile = anim_tick(&animation);
 }
 
-void player_hurt(void)
+/* from_x is where the danger is: the robot flies the other way */
+void player_hurt(int16_t from_x)
 {
     /* the floor is already over */
     if (state != PLAYING)
@@ -144,16 +146,24 @@ void player_hurt(void)
         return;
 
     hurt = HURT_FRAMES;
+
+    /* let go of the ladder */
+    body.state &= ~BODY_PASS_ONEWAY;
+    body.vx     = body_px(&body) + BODY_W / 2 < from_x ? -28 : 28;
+    body.vy     = -48;
     spring_lose(HURT_COST);
 }
 
 /* Look at the tile just above the robot's feet */
 static void check_spikes(void)
 {
-    if (tileflags_at(body_px(&body) + BODY_W / 2,
-                     body_py(&body) + BODY_H - 5) &
-        HAZARD)
-        player_hurt();
+    int16_t x = body_px(&body) + BODY_W / 2;
+
+    if (!(tileflags_at(x, body_py(&body) + BODY_H - 5) & HAZARD))
+        return;
+
+    /* back the way it came */
+    player_hurt(body.vx > 0 ? x + 1 : x - 1);
 }
 
 /* No spring left: stop listening, and drop to the ground */
@@ -177,7 +187,9 @@ void player_update(void)
 
     if (hurt)
         hurt--;
-    move();
+    if (hurt <= HURT_FRAMES - STUN_FRAMES)
+        steer();
+    platformer_move(&body, &feel);
     check_spikes();
     animate();
 
