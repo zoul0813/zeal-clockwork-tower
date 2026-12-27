@@ -80,4 +80,25 @@ void hud_update(void);
 void text_show(uint8_t line, const char* words, uint8_t y);
 void text_hide(void);
 
+/* audio.c */
+typedef enum {
+    SONG_TOWER
+} song_t;
+typedef enum {
+    SFX_JUMP,
+    SFX_GEAR,
+    SFX_KEY,
+    SFX_HURT,
+    SFX_STOMP,
+    SFX_DOOR,
+    SFX_TICK,
+    SFX_STOP
+} effect_t;
+void audio_init(void);
+void audio_play(song_t song);
+void audio_effect(effect_t effect);
+void audio_tick(void);
+void audio_stop(void);
+void audio_close(void);
+
 #endif

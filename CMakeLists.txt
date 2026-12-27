@@ -20,6 +20,7 @@ add_executable(clockwork
     src/level.c
     src/actors.c
     src/hud.c
+    src/audio.c
     src/assets.c
 )
 target_link_libraries(clockwork PUBLIC zgdk zvb_gfx zvb_sound zvb_dma)
@@ -47,6 +48,9 @@ tiled2zeal(clockwork FILES
     assets/floor2.tmx
     assets/back2.tmx
 )
+
+# Songs: ready to use, so they are only copied
+configure_file(assets/tower.zmt assets/tower.zmt COPYONLY)
 
 # Writes bin/clockwork.bin
 zos_add_outputs(clockwork)
