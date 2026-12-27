@@ -6,6 +6,7 @@
 #include <zvb_gfx.h>
 #include "assets.h"
 
+#define BACK_LAYER  0
 #define FRONT_LAYER 1
 
 /* main.c */

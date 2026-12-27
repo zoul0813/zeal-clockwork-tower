@@ -8,6 +8,21 @@
 static uint8_t map[ROOM_W * ROOM_H];
 static Tilemap tilemap;
 
+/* Bricks behind everything, in four kinds so the wall does not look
+ * stamped */
+static void draw_wall(void)
+{
+    uint8_t row[ROOM_W];
+    uint8_t x, y;
+
+    for (y = 0; y < ROOM_H; y++) {
+        for (x = 0; x < ROOM_W; x++)
+            row[x] = TILE_WALL + ((x * 5 + y * 3 + x * y) & 3);
+
+        gfx_tilemap_load(&screen, row, ROOM_W, BACK_LAYER, 0, y);
+    }
+}
+
 zos_err_t level_load(void)
 {
     uint16_t i;
@@ -16,6 +31,7 @@ zos_err_t level_load(void)
     if (err != ERR_SUCCESS)
         return err;
 
+    draw_wall();
     err = load_file("room.ztm", map, sizeof(map));
     if (err != ERR_SUCCESS)
         return err;
